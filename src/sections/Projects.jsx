@@ -18,6 +18,9 @@ import supabase from "../assets/images/assets/supabase.png";
 import neon from "../assets/images/assets/neon.png";
 import postgres from "../assets/images/assets/postgres.png";
 import drizzle from "../assets/images/assets/drizzle.png";
+import nodejs from "../assets/images/assets/node.png";
+import mongodb from "../assets/images/assets/mongo.png";
+import express from "../assets/images/assets/express.png";
 
 const vapi = vercelai;
 const gemini = vercelai;
@@ -73,6 +76,16 @@ const projects = [
     tech: [supabase, tailwind, gemini, nextjs, clerk],
     live: "https://echo23.vercel.app",
     github: "https://github.com/Udysharma/echo-ai-chatbot",
+  },
+  {
+    id: 5,
+    title: "DentSAM 🦷",
+    description:
+      "AI-powered dental X-Ray & OPG analysis platform that detects 6 dental anomalies using YOLO11 deep learning, generates PDF diagnostic reports, and manages patient records.",
+    image: "/dentsamimage.png",
+    tech: [react, typescript, nodejs, mongodb, express, tailwind],
+    live: "https://github.com/Udysharma/DentSAM",
+    github: "https://github.com/Udysharma/DentSAM",
   },
   {
     id: 7,
