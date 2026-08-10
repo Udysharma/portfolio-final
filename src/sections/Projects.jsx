@@ -32,8 +32,6 @@ const projects = [
     id: 1,
     title: "DentSAM 🦷",
     tagline: "AI Dental Diagnostic & X-Ray Analysis Platform",
-    category: "AI & ML",
-    badge: "Featured AI",
     description:
       "AI-powered dental X-Ray & OPG analysis platform that detects 6 dental anomalies using YOLO11 deep learning, generates automated PDF diagnostic reports, and manages patient records.",
     features: [
@@ -60,8 +58,6 @@ const projects = [
     id: 2,
     title: "Interview SideKick 💬",
     tagline: "AI Real-Time Voice Interview Prep Platform",
-    category: "AI & ML",
-    badge: "Voice AI",
     description:
       "AI-powered interview prep assistant that generates tailored questions, provides instant feedback, and integrates live real-time voice interview sessions.",
     features: [
@@ -78,8 +74,6 @@ const projects = [
     id: 3,
     title: "MediBook 🏥",
     tagline: "Healthcare Booking & Clinic Management SaaS",
-    category: "Full-Stack",
-    badge: "Full Stack",
     description:
       "Comprehensive healthcare booking platform connecting patients, doctors, and clinics seamlessly — with full admin control and real-time scheduling.",
     features: [
@@ -96,8 +90,6 @@ const projects = [
     id: 4,
     title: "Resumind 📄",
     tagline: "AI Resume Analyzer & ATS Score Optimizer",
-    category: "AI & ML",
-    badge: "ATS Tool",
     description:
       "AI-driven resume analyzer that calculates ATS compatibility scores, stores resume history, and provides actionable feedback to optimize job applications.",
     features: [
@@ -114,8 +106,6 @@ const projects = [
     id: 5,
     title: "Converso 🧠",
     tagline: "Adaptive AI Persona & Companion Chat Platform",
-    category: "AI & ML",
-    badge: "AI Personas",
     description:
       "Interactive SaaS platform for creating and conversing with personalized AI companions that dynamically adapt to user learning preferences.",
     features: [
@@ -132,8 +122,6 @@ const projects = [
     id: 6,
     title: "Echo AI Chatbot 🤖",
     tagline: "Anonymous & Authenticated Google Gemini Assistant",
-    category: "Full-Stack",
-    badge: "Gemini AI",
     description:
       "Chat anonymously or sign in to save your conversations — a modern AI chatbot interface powered by Google Gemini 1.5 and Supabase DB.",
     features: [
@@ -150,8 +138,6 @@ const projects = [
     id: 7,
     title: "MediCare 📱",
     tagline: "Cross-Platform Mobile Healthcare App",
-    category: "Mobile App",
-    badge: "React Native",
     description:
       "Mobile app that simplifies medical appointment booking using React Native and Expo for accessible mobile healthcare scheduling.",
     features: [
@@ -169,63 +155,64 @@ const projects = [
 const Projects = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const prevSlide = () => {
+  const handlePrev = () => {
     setCurrentIndex((prev) => (prev === 0 ? projects.length - 1 : prev - 1));
   };
 
-  const nextSlide = () => {
+  const handleNext = () => {
     setCurrentIndex((prev) => (prev === projects.length - 1 ? 0 : prev + 1));
   };
 
   const activeProject = projects[currentIndex];
 
   return (
-    <section id="projects" className="py-16 px-6 sm:px-10 text-white relative">
-      {/* Background Glow */}
-      <div className="absolute top-1/3 right-0 w-96 h-96 bg-blue-600/10 blur-[130px] rounded-full pointer-events-none" />
+    <section id="projects" className="py-20 px-6 sm:px-10 text-white relative">
+      {/* Ambient Glow */}
+      <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-blue-600/10 blur-[140px] rounded-full pointer-events-none" />
 
-      {/* Header & Controls Section */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-        >
+      {/* Header Section */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        viewport={{ once: true }}
+        className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6"
+      >
+        <div>
           <h2 className="text-4xl sm:text-5xl font-extrabold mb-3 tracking-tight text-white">
-            Projects <span className="text-blue-400 font-normal text-3xl">({projects.length})</span>
+            Featured Work <span className="text-blue-400 font-normal text-3xl">🚀</span>
           </h2>
           <p className="text-neutral-400 text-base sm:text-lg max-w-xl leading-relaxed">
-            A showcase of web applications, AI tools, and software built with modern tech stacks.
+            Production full-stack web applications, AI platforms, and mobile apps built with modern tech stacks.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Simple Slider Arrows & Counter */}
-        <div className="flex items-center gap-3 shrink-0">
-          <span className="text-xs font-mono text-neutral-400 mr-2">
-            0{currentIndex + 1} / 0{projects.length}
-          </span>
-
+        {/* Carousel Navigation Buttons */}
+        <div className="flex items-center gap-3">
           <button
-            onClick={prevSlide}
+            onClick={handlePrev}
+            className="p-3 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-neutral-300 hover:text-white transition-all shadow-md active:scale-95"
             aria-label="Previous project"
-            className="p-3 rounded-full bg-zinc-900 hover:bg-blue-600 border border-zinc-800 hover:border-blue-500 text-neutral-300 hover:text-white transition-all shadow-sm"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
 
+          <span className="text-sm font-mono font-semibold text-neutral-400 px-2">
+            {currentIndex + 1} / {projects.length}
+          </span>
+
           <button
-            onClick={nextSlide}
+            onClick={handleNext}
+            className="p-3 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-neutral-300 hover:text-white transition-all shadow-md active:scale-95"
             aria-label="Next project"
-            className="p-3 rounded-full bg-zinc-900 hover:bg-blue-600 border border-zinc-800 hover:border-blue-500 text-neutral-300 hover:text-white transition-all shadow-sm"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Main Slider Card */}
-      <div className="relative bg-zinc-950 border border-zinc-800/80 rounded-3xl overflow-hidden shadow-2xl">
+      {/* Showcase Card Frame */}
+      <div className="bg-zinc-950 border border-zinc-800/80 rounded-3xl overflow-hidden shadow-2xl transition-all duration-300 hover:border-blue-500/50">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeProject.id}
@@ -310,14 +297,14 @@ const Projects = () => {
                     href={activeProject.live}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 text-xs font-semibold px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-md transition-all active:scale-95"
+                    className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white transition-colors shadow-md"
                   >
                     <span>Live Demo</span>
-                    <FaArrowUpRightFromSquare className="w-3.5 h-3.5" />
+                    <FaArrowUpRightFromSquare className="w-3 h-3" />
                   </a>
                 ) : (
-                  <span className="text-xs text-neutral-500 font-mono px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800">
-                    In Development
+                  <span className="text-xs text-neutral-500 italic">
+                    Mobile App / Repo Only
                   </span>
                 )}
               </div>
@@ -326,19 +313,19 @@ const Projects = () => {
         </AnimatePresence>
       </div>
 
-      {/* Clickable Slide Dots / Thumbnails Bar */}
-      <div className="flex items-center justify-center gap-2 mt-6">
+      {/* Grid Quick Selector Indicator Bar */}
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
         {projects.map((proj, idx) => (
           <button
             key={proj.id}
             onClick={() => setCurrentIndex(idx)}
-            aria-label={`Go to slide ${idx + 1}`}
-            className={`h-2.5 rounded-full transition-all duration-300 ${
-              currentIndex === idx
-                ? "w-8 bg-blue-500"
-                : "w-2.5 bg-zinc-800 hover:bg-zinc-700"
-            }`}
-          />
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${currentIndex === idx
+                ? "bg-blue-600 text-white shadow-md scale-105"
+                : "bg-zinc-900 text-neutral-400 hover:text-white border border-zinc-800"
+              }`}
+          >
+            {proj.title}
+          </button>
         ))}
       </div>
     </section>
