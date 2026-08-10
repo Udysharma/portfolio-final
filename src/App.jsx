@@ -5,8 +5,9 @@ import Home from "./sections/Home";
 
 // Dynamic Code-Splitting for Below-the-Fold Sections (Ultra-Fast Initial Load)
 const About = lazy(() => import("./sections/About"));
-const TechStack = lazy(() => import("./sections/TechStack").then((m) => ({ default: m.TechStack })));
+const TechStack = lazy(() => import("./sections/TechStack"));
 const Projects = lazy(() => import("./sections/Projects"));
+const Certifications = lazy(() => import("./sections/Certifications"));
 const Contact = lazy(() => import("./sections/Contact"));
 const Resume = lazy(() => import("./components/Resume"));
 const Footer = lazy(() => import("./components/Footer"));
@@ -24,10 +25,10 @@ function App() {
 
       {/* Lazy-Loaded Below-the-Fold Portfolio Sections */}
       <Suspense fallback={<div className="w-full h-32 flex items-center justify-center text-slate-500 text-sm">Loading...</div>}>
-        <h2 className="text-3xl font-bold mb-8 md:-mb-3 mt-8 lg:mt-20 px-6 sm:px-10">About Me</h2>
         <About />
         <TechStack />
         <Projects />
+        <Certifications />
         <Contact />
         <Resume
           isOpen={isResumeOpen}

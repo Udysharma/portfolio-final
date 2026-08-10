@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { MenuIcon, XIcon } from "lucide-react";
-import logo from "../assets/mmm.png"
+import logo from "../assets/mmm.png";
 import { resumeUrl } from "../constants/resume";
 
 const GitHub = (props) => (
@@ -15,7 +16,6 @@ const GitHub = (props) => (
   </svg>
 );
 export { GitHub };
-
 
 const LinkedIn = (props) => (
   <svg {...props} preserveAspectRatio="xMidYMid" viewBox="0 0 256 256">
@@ -69,9 +69,6 @@ const LeetCode = (props) => (
 
 export { LeetCode };
 
-
-
-
 export function Navbar({ onOpenResume }) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -84,29 +81,48 @@ export function Navbar({ onOpenResume }) {
     { name: "About", href: "#about" },
     { name: "Tech Stack", href: "#tech-stack" },
     { name: "Projects", href: "#projects" },
+    { name: "Certifications", href: "#certifications" },
     { name: "Contact", href: "#contact" },
   ];
+
   return (
-    <nav className="fixed top-0 left-0 right-0 border-b border-neutral-800 py-4 z-50 bg-neutral-950/80 backdrop-blur-[2px]">
+    <motion.nav
+      initial={{ y: -20, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+      className="fixed top-0 left-0 right-0 border-b border-neutral-800 py-4 z-50 bg-neutral-950/80 backdrop-blur-[2px]"
+    >
       <div className="w-full px-6 sm:px-10 flex justify-between items-center">
-        <div className="flex items-center gap-3">
+        <motion.div
+          whileHover={{ scale: 1.04 }}
+          transition={{ type: "spring", stiffness: 400 }}
+          className="flex items-center gap-3 cursor-pointer"
+        >
           <img src={logo} alt="my_image" className="rounded-full w-10" />
           <span className="font-semibold text-xl">Uday Sharma</span>
-        </div>
+        </motion.div>
+
         <nav className="hidden md:flex justify-center items-center gap-7 px-5">
           {navItems.map((link) => (
-            <a key={link.name} href={link.href}>
+            <motion.a
+              key={link.name}
+              href={link.href}
+              whileHover={{ scale: 1.08, y: -1 }}
+              whileTap={{ scale: 0.95 }}
+              className="hover:text-blue-400 transition-colors duration-200"
+            >
               <span>{link.name}</span>
-            </a>
+            </motion.a>
           ))}
         </nav>
+
         <button onClick={toggleButton} className="md:hidden rounded-lg px-1.5">
           {isOpen ? <XIcon /> : <MenuIcon />}
         </button>
+
         <div
-          className={`absolute top-[88px] right-0 left-0 transform transition-all duration-300 origin-top md:hidden ${
-            isOpen ? "opacity-100 scale-y-100" : "opacity-0 scale-y-0"
-          } border border-neutral-900 rounded-2xl bg-neutral-950/95 backdrop-blur-3xl`}
+          className={`absolute top-[88px] right-0 left-0 transform transition-all duration-300 origin-top md:hidden ${isOpen ? "opacity-100 scale-y-100" : "opacity-0 scale-y-0"
+            } border border-neutral-900 rounded-2xl bg-neutral-950/95 backdrop-blur-3xl`}
         >
           <div className="flex flex-col items-center gap-6 mt-8 pb-8 text-xl">
             {navItems.map((link) => (
@@ -120,6 +136,7 @@ export function Navbar({ onOpenResume }) {
               </a>
             ))}
           </div>
+
           <div className="flex flex-col items-center gap-6 pb-6">
             <a
               href={resumeUrl}
@@ -127,10 +144,11 @@ export function Navbar({ onOpenResume }) {
                 event.preventDefault();
                 onOpenResume();
               }}
-              className="bg-purple-700 hover:bg-purple-600 w-10/12 mx-auto text-white font-bold py-2.5 px-8 rounded duration-200"
+              className="bg-blue-600 hover:bg-blue-500 w-10/12 mx-auto text-white font-bold py-2.5 px-8 text-center rounded duration-200"
             >
               Download CV
             </a>
+
             <div className="flex gap-8">
               <a href="https://www.linkedin.com/in/udysharma/">
                 <LinkedIn className="w-10 sm:w-12 hover:scale-110 duration-300" />
@@ -148,6 +166,6 @@ export function Navbar({ onOpenResume }) {
           </div>
         </div>
       </div>
-    </nav>
+    </motion.nav>
   );
 }

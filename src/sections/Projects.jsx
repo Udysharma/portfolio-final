@@ -1,8 +1,8 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaArrowLeft, FaArrowRight, FaArrowUpRightFromSquare, FaGithub } from "react-icons/fa6";
+import { FaArrowUpRightFromSquare, FaGithub } from "react-icons/fa6";
 import { SiPython, SiDocker, SiFastapi, SiPytorch } from "react-icons/si";
-import Certifications from "./Certifications";
+import { ChevronLeft, ChevronRight, Layers } from "lucide-react";
 
 // 🧠 Tech stack icons
 import javascript from "../assets/images/assets/js.png";
@@ -31,8 +31,16 @@ const projects = [
   {
     id: 1,
     title: "DentSAM 🦷",
+    tagline: "AI Dental Diagnostic & X-Ray Analysis Platform",
+    category: "AI & ML",
+    badge: "Featured AI",
     description:
-      "AI-powered dental X-Ray & OPG analysis platform that detects 6 dental anomalies using YOLO11 deep learning, generates PDF diagnostic reports, and manages patient records.",
+      "AI-powered dental X-Ray & OPG analysis platform that detects 6 dental anomalies using YOLO11 deep learning, generates automated PDF diagnostic reports, and manages patient records.",
+    features: [
+      "YOLO11 deep learning model trained for 6 dental anomaly detections",
+      "Automated clinical PDF diagnostic report generation",
+      "Containerized backend powered by PyTorch, FastAPI, and Docker",
+    ],
     image: "/dentsamimage.png",
     tech: [
       react,
@@ -40,10 +48,10 @@ const projects = [
       nodejs,
       mongodb,
       express,
-      { icon: SiPython, color: "#3776AB" },
-      { icon: SiFastapi, color: "#009688" },
-      { icon: SiPytorch, color: "#EE4C2C" },
-      { icon: SiDocker, color: "#2496ED" },
+      { icon: SiPython, color: "#3776AB", name: "Python" },
+      { icon: SiFastapi, color: "#009688", name: "FastAPI" },
+      { icon: SiPytorch, color: "#EE4C2C", name: "PyTorch" },
+      { icon: SiDocker, color: "#2496ED", name: "Docker" },
     ],
     live: "https://dent-sam-two.vercel.app/",
     github: "https://github.com/Udysharma/DentSAM",
@@ -51,8 +59,16 @@ const projects = [
   {
     id: 2,
     title: "Interview SideKick 💬",
+    tagline: "AI Real-Time Voice Interview Prep Platform",
+    category: "AI & ML",
+    badge: "Voice AI",
     description:
-      "AI-powered interview prep assistant that generates smart questions, personalized feedback, and integrates live voice interviews.",
+      "AI-powered interview prep assistant that generates tailored questions, provides instant feedback, and integrates live real-time voice interview sessions.",
+    features: [
+      "Real-time voice AI interview simulation powered by Vapi",
+      "Tailored question sets adapted to candidate role & experience level",
+      "High-performance database using PostgreSQL, Neon DB, and Drizzle ORM",
+    ],
     image: "/interviewimage.png",
     tech: [typescript, postgres, drizzle, neon, tailwind, nextjs, authjs, vapi],
     live: "https://interviewsidekick25.vercel.app/",
@@ -61,8 +77,16 @@ const projects = [
   {
     id: 3,
     title: "MediBook 🏥",
+    tagline: "Healthcare Booking & Clinic Management SaaS",
+    category: "Full-Stack",
+    badge: "Full Stack",
     description:
-      "Comprehensive healthcare booking platform connecting patients, doctors, and clinics seamlessly — with full admin control.",
+      "Comprehensive healthcare booking platform connecting patients, doctors, and clinics seamlessly — with full admin control and real-time scheduling.",
+    features: [
+      "Multi-role user ecosystem (Patients, Doctors, Administrators)",
+      "Real-time doctor availability and appointment scheduling",
+      "Comprehensive admin dashboard for clinic operational oversight",
+    ],
     image: "/medibookimage.png",
     tech: [typescript, postgres, drizzle, neon, tailwind, nextjs, authjs],
     live: "https://medibook23.vercel.app",
@@ -71,8 +95,16 @@ const projects = [
   {
     id: 4,
     title: "Resumind 📄",
+    tagline: "AI Resume Analyzer & ATS Score Optimizer",
+    category: "AI & ML",
+    badge: "ATS Tool",
     description:
-      "AI-driven resume analyzer that gives ATS scores, stores resumes, and provides actionable insights — all wrapped in a sleek modern UI.",
+      "AI-driven resume analyzer that calculates ATS compatibility scores, stores resume history, and provides actionable feedback to optimize job applications.",
+    features: [
+      "Instant ATS score calculation and keyword optimization checks",
+      "Actionable recommendations to improve resume readability",
+      "Resume history storage with Zustand client state management",
+    ],
     image: "/resumindimage.png",
     tech: [react, zustand, tailwind, javascript],
     live: "https://resumind23.vercel.app",
@@ -81,8 +113,16 @@ const projects = [
   {
     id: 5,
     title: "Converso 🧠",
+    tagline: "Adaptive AI Persona & Companion Chat Platform",
+    category: "AI & ML",
+    badge: "AI Personas",
     description:
-      "Interactive platform for creating and chatting with personalized AI companions that adapt to user learning styles.",
+      "Interactive SaaS platform for creating and conversing with personalized AI companions that dynamically adapt to user learning preferences.",
+    features: [
+      "Customizable AI companion personas with unique knowledge bases",
+      "Real-time voice and text chat interactions",
+      "Clerk user authentication and secure Supabase backend",
+    ],
     image: "/conversoimage.png",
     tech: [nextjs, clerk, supabase, tailwind, vapi],
     live: "https://converso23.vercel.app",
@@ -91,8 +131,16 @@ const projects = [
   {
     id: 6,
     title: "Echo AI Chatbot 🤖",
+    tagline: "Anonymous & Authenticated Google Gemini Assistant",
+    category: "Full-Stack",
+    badge: "Gemini AI",
     description:
-      "Chat anonymously or sign in to save your conversations — an AI chatbot powered by Google Gemini and Supabase.",
+      "Chat anonymously or sign in to save your conversations — a modern AI chatbot interface powered by Google Gemini 1.5 and Supabase DB.",
+    features: [
+      "Dual guest anonymous mode and authenticated user session saving",
+      "Powered by Google Gemini 1.5 LLM for fast streaming answers",
+      "Persistent conversation threads stored in Supabase",
+    ],
     image: "/echoimage.png",
     tech: [supabase, tailwind, gemini, nextjs, clerk],
     live: "https://echo23.vercel.app",
@@ -101,8 +149,16 @@ const projects = [
   {
     id: 7,
     title: "MediCare 📱",
+    tagline: "Cross-Platform Mobile Healthcare App",
+    category: "Mobile App",
+    badge: "React Native",
     description:
-      "Mobile app that simplifies medical appointment booking using React Native and Expo for accessible healthcare scheduling.",
+      "Mobile app that simplifies medical appointment booking using React Native and Expo for accessible mobile healthcare scheduling.",
+    features: [
+      "Cross-platform support for iOS and Android built with Expo",
+      "Intuitive mobile appointment booking user flow",
+      "TypeScript type-safe state and API integrations",
+    ],
     image: "/medicareimage.png",
     tech: [reactnative, tailwind, typescript, expo],
     live: "",
@@ -110,194 +166,191 @@ const projects = [
   },
 ];
 
-const slideVariants = {
-  enter: (direction) => ({
-    opacity: 0,
-    x: direction > 0 ? 60 : -60,
-    scale: 0.98,
-  }),
-  center: { opacity: 1, x: 0, scale: 1, zIndex: 1 },
-  exit: (direction) => ({
-    opacity: 0,
-    x: direction < 0 ? 60 : -60,
-    scale: 0.98,
-    zIndex: 0,
-  }),
-};
-
 const Projects = () => {
-  const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-  const next = () => {
-    setDirection(1);
-    setIndex((prev) => (prev === projects.length - 1 ? 0 : prev + 1));
+  const prevSlide = () => {
+    setCurrentIndex((prev) => (prev === 0 ? projects.length - 1 : prev - 1));
   };
 
-  const prev = () => {
-    setDirection(-1);
-    setIndex((prev) => (prev === 0 ? projects.length - 1 : prev - 1));
+  const nextSlide = () => {
+    setCurrentIndex((prev) => (prev === projects.length - 1 ? 0 : prev + 1));
   };
 
-
-
-  const project = projects[index];
+  const activeProject = projects[currentIndex];
 
   return (
-    <section id="projects" className="py-20 overflow-hidden md:mb-40 lg:mb-0 px-6 sm:px-10 text-white">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7 }}
-        className="mb-10"
-      >
-        <h2 className="text-4xl md:text-5xl font-extrabold mb-3 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-pink-500">
-          Selected Works ✨
-        </h2>
-        <p className="text-neutral-300 max-w-2xl text-base md:text-lg mb-4">
-          Projects that combine design, AI, and full-stack engineering to deliver
-          modern, performant, and user-centric experiences.
-        </p>
-        <span className="lg:hidden text-xs text-purple-400/90 bg-purple-500/10 border border-purple-500/20 px-3.5 py-1.5 rounded-full font-semibold inline-flex items-center gap-1.5 shadow-sm">
-          👈 Swipe left or right to explore projects 👉
-        </span>
-      </motion.div>
+    <section id="projects" className="py-16 px-6 sm:px-10 text-white relative">
+      {/* Background Glow */}
+      <div className="absolute top-1/3 right-0 w-96 h-96 bg-blue-600/10 blur-[130px] rounded-full pointer-events-none" />
 
-      {/* Project Card */}
-      <div className="relative min-h-[640px] sm:min-h-[580px] lg:min-h-[490px] flex justify-start items-center">
-        <AnimatePresence custom={direction} initial={false} mode="sync">
-          <motion.div
-            key={project.id}
-            custom={direction}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.2}
-            onDragEnd={(_, { offset }) => {
-              if (offset.x < -50) {
-                next();
-              } else if (offset.x > 50) {
-                prev();
-              }
-            }}
-            transition={{
-              x: { type: "spring", stiffness: 280, damping: 30 },
-              opacity: { duration: 0.4 },
-              scale: { duration: 0.4 },
-            }}
-            className="absolute w-full grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 p-5 sm:p-8 lg:p-10 rounded-3xl bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 shadow-[0_0_30px_-5px_rgba(0,0,0,0.6)] touch-pan-y cursor-grab active:cursor-grabbing"
+      {/* Header & Controls Section */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          viewport={{ once: true }}
+        >
+          <h2 className="text-4xl sm:text-5xl font-extrabold mb-3 tracking-tight text-white">
+            Projects <span className="text-blue-400 font-normal text-3xl">({projects.length})</span>
+          </h2>
+          <p className="text-neutral-400 text-base sm:text-lg max-w-xl leading-relaxed">
+            A showcase of web applications, AI tools, and software built with modern tech stacks.
+          </p>
+        </motion.div>
+
+        {/* Simple Slider Arrows & Counter */}
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="text-xs font-mono text-neutral-400 mr-2">
+            0{currentIndex + 1} / 0{projects.length}
+          </span>
+
+          <button
+            onClick={prevSlide}
+            aria-label="Previous project"
+            className="p-3 rounded-full bg-zinc-900 hover:bg-blue-600 border border-zinc-800 hover:border-blue-500 text-neutral-300 hover:text-white transition-all shadow-sm"
           >
-            {/* Left: Image */}
-            <motion.a
-              href={project.live || project.github}
-              target="_blank"
-              rel="noreferrer"
-              whileHover={{ scale: 1.02 }}
-              className="block rounded-2xl overflow-hidden relative group aspect-video"
-            >
-              <img
-                src={project.image}
-                alt={project.title}
-                className="w-full h-full object-cover rounded-2xl transition-transform duration-500 group-hover:scale-[1.04]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            </motion.a>
+            <ChevronLeft className="w-5 h-5" />
+          </button>
 
-            {/* Right: Details */}
-            <div className="flex flex-col justify-between">
+          <button
+            onClick={nextSlide}
+            aria-label="Next project"
+            className="p-3 rounded-full bg-zinc-900 hover:bg-blue-600 border border-zinc-800 hover:border-blue-500 text-neutral-300 hover:text-white transition-all shadow-sm"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Slider Card */}
+      <div className="relative bg-zinc-950 border border-zinc-800/80 rounded-3xl overflow-hidden shadow-2xl">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeProject.id}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.35 }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-0"
+          >
+            {/* Screenshot Preview (Left / Top - 7 Cols) */}
+            <div className="lg:col-span-7 relative aspect-video bg-zinc-900 overflow-hidden border-b lg:border-b-0 lg:border-r border-zinc-800">
+              <img
+                src={activeProject.image}
+                alt={activeProject.title}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute top-4 left-4 flex items-center gap-2">
+                <span className="text-xs font-medium px-3 py-1 rounded-md bg-black/80 backdrop-blur-md text-blue-300 border border-blue-500/20">
+                  {activeProject.category}
+                </span>
+                {activeProject.badge && (
+                  <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-zinc-900/90 text-neutral-300 border border-zinc-700">
+                    {activeProject.badge}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Project Details (Right / Bottom - 5 Cols) */}
+            <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
               <div>
-                <h3 className="text-2xl md:text-3xl font-bold mb-3">{project.title}</h3>
-                <p className="text-neutral-300 mb-6 leading-relaxed text-sm md:text-base">
-                  {project.description}
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                  {activeProject.title}
+                </h3>
+                <p className="text-xs font-medium text-blue-400 mb-4">
+                  {activeProject.tagline}
                 </p>
 
-                {/* Tech Icons */}
-                <div className="flex flex-wrap gap-3 mb-6">
-                  {project.tech.map((techItem, i) => (
-                    <motion.div key={i} whileHover={{ scale: 1.1 }}>
-                      {typeof techItem === "string" ? (
-                        <img
-                          src={techItem}
-                          alt="tech icon"
-                          className="w-9 h-9 object-contain p-1.5 rounded-lg border border-zinc-700 bg-zinc-800 shadow-md"
-                        />
-                      ) : (
-                        <div className="w-9 h-9 flex items-center justify-center p-1.5 rounded-lg border border-zinc-700 bg-zinc-800 shadow-md text-xl">
-                          <techItem.icon className="w-full h-full object-contain" style={{ color: techItem.color || "#38bdf8" }} />
-                        </div>
-                      )}
-                    </motion.div>
+                <p className="text-sm text-neutral-300 leading-relaxed mb-6">
+                  {activeProject.description}
+                </p>
+
+                {/* Key Features Bullet List */}
+                <div className="mb-6 space-y-2">
+                  {activeProject.features.map((feat, i) => (
+                    <div key={i} className="flex items-start gap-2 text-xs text-neutral-400">
+                      <span className="text-blue-400 font-bold">•</span>
+                      <span>{feat}</span>
+                    </div>
                   ))}
+                </div>
+
+                {/* Tech Stack Icons */}
+                <div className="mb-6">
+                  <div className="text-[11px] uppercase font-semibold text-neutral-500 tracking-wider mb-2">
+                    Technologies
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {activeProject.tech.map((techItem, i) => (
+                      <div key={i}>
+                        {typeof techItem === "string" ? (
+                          <img
+                            src={techItem}
+                            alt="tech"
+                            className="w-7 h-7 object-contain p-1 rounded-md bg-zinc-900 border border-zinc-800"
+                          />
+                        ) : (
+                          <div className="w-7 h-7 flex items-center justify-center p-1 rounded-md bg-zinc-900 border border-zinc-800 text-xs">
+                            <techItem.icon style={{ color: techItem.color || "#38bdf8" }} />
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* Footer */}
-              <div className="flex flex-wrap justify-between items-center border-t border-zinc-800 pt-4 mt-4 gap-4">
-                <div className="flex gap-3">
-                  {project.live ? (
-                    <motion.a
-                      href={project.live}
-                      target="_blank"
-                      rel="noreferrer"
-                      whileHover={{ scale: 1.05 }}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-full flex items-center gap-2 text-sm font-medium shadow-lg shadow-blue-500/30"
-                    >
-                      Live <FaArrowUpRightFromSquare className="w-3 h-3" />
-                    </motion.a>
-                  ) : (
-                    <span className="px-4 py-2 border border-zinc-700 rounded-full text-neutral-500 text-sm">
-                      Coming soon 🚧
-                    </span>
-                  )}
+              {/* Action Buttons */}
+              <div className="pt-4 border-t border-zinc-900 flex items-center gap-3">
+                <a
+                  href={activeProject.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 transition-colors"
+                >
+                  <FaGithub className="w-4 h-4" />
+                  <span>Source Code</span>
+                </a>
 
-                  <motion.a
-                    href={project.github}
+                {activeProject.live ? (
+                  <a
+                    href={activeProject.live}
                     target="_blank"
                     rel="noreferrer"
-                    whileHover={{ scale: 1.05 }}
-                    className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-full flex items-center gap-2 text-sm border border-zinc-700"
+                    className="inline-flex items-center gap-2 text-xs font-semibold px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-md transition-all active:scale-95"
                   >
-                    <FaGithub /> GitHub
-                  </motion.a>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={prev}
-                    className="p-3 rounded-full bg-zinc-800 hover:bg-zinc-700 transition"
-                  >
-                    <FaArrowLeft className="w-4 h-4" />
-                  </button>
-                  {projects.map((_, i) => (
-                    <motion.div
-                      key={i}
-                      onClick={() => {
-                        setDirection(i > index ? 1 : -1);
-                        setIndex(i);
-                      }}
-                      className={`w-2.5 h-2.5 rounded-full cursor-pointer transition-all ${i === index ? "bg-blue-400 scale-125" : "bg-white/30"
-                        }`}
-                    />
-                  ))}
-                  <button
-                    onClick={next}
-                    className="p-3 rounded-full bg-zinc-800 hover:bg-zinc-700 transition"
-                  >
-                    <FaArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
+                    <span>Live Demo</span>
+                    <FaArrowUpRightFromSquare className="w-3.5 h-3.5" />
+                  </a>
+                ) : (
+                  <span className="text-xs text-neutral-500 font-mono px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800">
+                    In Development
+                  </span>
+                )}
               </div>
             </div>
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Certifications embedded below Selected Works */}
-      <Certifications />
+      {/* Clickable Slide Dots / Thumbnails Bar */}
+      <div className="flex items-center justify-center gap-2 mt-6">
+        {projects.map((proj, idx) => (
+          <button
+            key={proj.id}
+            onClick={() => setCurrentIndex(idx)}
+            aria-label={`Go to slide ${idx + 1}`}
+            className={`h-2.5 rounded-full transition-all duration-300 ${
+              currentIndex === idx
+                ? "w-8 bg-blue-500"
+                : "w-2.5 bg-zinc-800 hover:bg-zinc-700"
+            }`}
+          />
+        ))}
+      </div>
     </section>
   );
 };

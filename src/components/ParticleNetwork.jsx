@@ -847,20 +847,18 @@ export default function ParticleNetwork() {
       <div className="absolute top-24 right-6 z-20 flex items-center gap-2 select-none">
         <button
           onClick={() => setIsGameActive((prev) => !prev)}
-          className={`group relative flex items-center gap-2.5 px-4 py-2 rounded-full border text-xs font-bold transition-all duration-300 shadow-xl backdrop-blur-md ${
-            isGameActive
+          className={`group relative flex items-center gap-2.5 px-4 py-2 rounded-full border text-xs font-bold transition-all duration-300 shadow-xl backdrop-blur-md ${isGameActive
               ? "bg-purple-600/30 text-purple-300 border-purple-500/60 hover:bg-purple-600/40 shadow-[0_0_20px_rgba(168,85,247,0.4)]"
               : "bg-neutral-900/90 text-slate-200 border-white/15 hover:border-purple-500/50 hover:text-purple-300 shadow-[0_0_15px_rgba(0,0,0,0.8)]"
-          }`}
+            }`}
         >
           <span className="text-base inline-block group-hover:scale-110 transition-transform duration-200">🎮</span>
           <span className="tracking-wide uppercase font-extrabold">GAME: {isGameActive ? "ON" : "OFF"}</span>
           <div
-            className={`w-2.5 h-2.5 rounded-full transition-all ${
-              isGameActive
+            className={`w-2.5 h-2.5 rounded-full transition-all ${isGameActive
                 ? "bg-emerald-400 shadow-[0_0_10px_#34d399]"
                 : "bg-purple-500 shadow-[0_0_8px_#a855f7]"
-            }`}
+              }`}
           />
 
           {/* Inviting Portfolio-Themed Tooltip Badge when Game is OFF */}

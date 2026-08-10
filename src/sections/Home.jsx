@@ -49,7 +49,7 @@ const Home = ({ onOpenResume }) => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-          className="font-semibold text-teal-500 lg:text-lg my-1"
+          className="font-semibold text-blue-400 lg:text-lg my-1"
         >
           Building Dynamic Web Applications
         </motion.p>
@@ -58,7 +58,7 @@ const Home = ({ onOpenResume }) => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
-          className="font-semibold text-teal-500 lg:text-lg text-center"
+          className="font-semibold text-blue-400 lg:text-lg text-center"
         >
           Transforming ideas into robust digital solutions.
         </motion.p>
@@ -77,7 +77,7 @@ const Home = ({ onOpenResume }) => {
                 event.preventDefault();
                 onOpenResume();
               }}
-              className="bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-600 hover:to-indigo-500 text-white font-semibold py-2.5 px-8 rounded-xl transition-all duration-300 shadow-[0_0_15px_rgba(168,85,247,0.4)] hover:shadow-[0_0_20px_rgba(168,85,247,0.6)]"
+              className="bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 px-8 rounded-xl transition-all duration-300 shadow-[0_0_20px_rgba(59,130,246,0.5)]"
             >
               My Resume
             </a>
