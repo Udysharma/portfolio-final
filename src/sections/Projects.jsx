@@ -39,6 +39,26 @@ const projects = [
     github: "https://github.com/Udysharma/ai-interview-prep",
   },
   {
+    id: 5,
+    title: "DentSAM 🦷",
+    description:
+      "AI-powered dental X-Ray & OPG analysis platform that detects 6 dental anomalies using YOLO11 deep learning, generates PDF diagnostic reports, and manages patient records.",
+    image: "/dentsamimage.png",
+    tech: [
+      react,
+      typescript,
+      nodejs,
+      mongodb,
+      express,
+      { icon: SiPython, color: "#3776AB" },
+      { icon: SiFastapi, color: "#009688" },
+      { icon: SiPytorch, color: "#EE4C2C" },
+      { icon: SiDocker, color: "#2496ED" },
+    ],
+    live: "https://dent-sam-two.vercel.app/",
+    github: "https://github.com/Udysharma/DentSAM",
+  },
+  {
     id: 2,
     title: "MediBook 🏥",
     description:
@@ -77,26 +97,6 @@ const projects = [
     tech: [supabase, tailwind, gemini, nextjs, clerk],
     live: "https://echo23.vercel.app",
     github: "https://github.com/Udysharma/echo-ai-chatbot",
-  },
-  {
-    id: 5,
-    title: "DentSAM 🦷",
-    description:
-      "AI-powered dental X-Ray & OPG analysis platform that detects 6 dental anomalies using YOLO11 deep learning, generates PDF diagnostic reports, and manages patient records.",
-    image: "/dentsamimage.png",
-    tech: [
-      react,
-      typescript,
-      nodejs,
-      mongodb,
-      express,
-      { icon: SiPython, color: "#3776AB" },
-      { icon: SiFastapi, color: "#009688" },
-      { icon: SiPytorch, color: "#EE4C2C" },
-      { icon: SiDocker, color: "#2496ED" },
-    ],
-    live: "https://dent-sam-two.vercel.app/",
-    github: "https://github.com/Udysharma/DentSAM",
   },
   {
     id: 7,
