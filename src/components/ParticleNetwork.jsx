@@ -499,7 +499,25 @@ export default function ParticleNetwork() {
         playerCarObj.tailLightMat.color.setHex(0xef4444);
       };
 
+      const onTouchMove = (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        const touch = e.touches[0];
+        const rect = mount.getBoundingClientRect();
+        const x = touch.clientX - rect.left;
+        const y = touch.clientY - rect.top;
+
+        mouse3D.x = (x / rect.width) * 260 - 130;
+        mouse3D.y = -(y / rect.height) * 140 + 70;
+
+        if (isGameActiveRef.current && !isCrashedRef.current) {
+          const normX = (x / rect.width) * 2 - 1;
+          player.targetX = normX * 45;
+        }
+      };
+
       window.addEventListener("mousemove", onMouseMove, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
+      window.addEventListener("touchstart", onTouchMove, { passive: true });
       window.addEventListener("keydown", onKeyDown);
       window.addEventListener("keyup", onKeyUp);
       window.addEventListener("mousedown", onMouseDown);
@@ -778,6 +796,8 @@ export default function ParticleNetwork() {
       return () => {
         cancelAnimationFrame(animId);
         window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("touchstart", onTouchMove);
         window.removeEventListener("keydown", onKeyDown);
         window.removeEventListener("keyup", onKeyUp);
         window.removeEventListener("mousedown", onMouseDown);

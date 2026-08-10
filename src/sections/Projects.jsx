@@ -155,14 +155,17 @@ const Projects = () => {
         <h2 className="text-4xl md:text-5xl font-extrabold mb-3 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-pink-500">
           Selected Works ✨
         </h2>
-        <p className="text-neutral-300 max-w-2xl text-base md:text-lg">
+        <p className="text-neutral-300 max-w-2xl text-base md:text-lg mb-4">
           Projects that combine design, AI, and full-stack engineering to deliver
           modern, performant, and user-centric experiences.
         </p>
+        <span className="lg:hidden text-xs text-purple-400/90 bg-purple-500/10 border border-purple-500/20 px-3.5 py-1.5 rounded-full font-semibold inline-flex items-center gap-1.5 shadow-sm">
+          👈 Swipe left or right to explore projects 👉
+        </span>
       </motion.div>
 
       {/* Project Card */}
-      <div className="relative min-h-[500px] flex justify-start items-center">
+      <div className="relative min-h-[640px] sm:min-h-[580px] lg:min-h-[490px] flex justify-start items-center">
         <AnimatePresence custom={direction} initial={false} mode="sync">
           <motion.div
             key={project.id}
@@ -171,12 +174,22 @@ const Projects = () => {
             initial="enter"
             animate="center"
             exit="exit"
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.2}
+            onDragEnd={(_, { offset }) => {
+              if (offset.x < -50) {
+                next();
+              } else if (offset.x > 50) {
+                prev();
+              }
+            }}
             transition={{
               x: { type: "spring", stiffness: 280, damping: 30 },
-              opacity: { duration: 0.5 },
-              scale: { duration: 0.5 },
+              opacity: { duration: 0.4 },
+              scale: { duration: 0.4 },
             }}
-            className="absolute w-full grid grid-cols-1 lg:grid-cols-2 gap-10 p-6 sm:p-10 rounded-3xl bg-zinc-900/60 backdrop-blur-xl border border-zinc-800/80 shadow-[0_0_30px_-5px_rgba(0,0,0,0.6)]"
+            className="absolute w-full grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 p-5 sm:p-8 lg:p-10 rounded-3xl bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 shadow-[0_0_30px_-5px_rgba(0,0,0,0.6)] touch-pan-y cursor-grab active:cursor-grabbing"
           >
             {/* Left: Image */}
             <motion.a

@@ -110,22 +110,21 @@ export const TechStack = () => {
               {items.map((tech) => (
                 <div
                   key={tech.id}
-                  className=" border-neutral-700 group hover:scale-105 duration-300 relative overflow-hidden rounded-3xl p-4 px-1 flex flex-col w-[107px] h-[107px] justify-center items-center shadow-inner shadow-neutral-700 bg-black/80 backdrop-blur-[1px]"
+                  className="border border-neutral-700/80 group hover:scale-105 duration-300 relative overflow-hidden rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col w-[94px] h-[98px] sm:w-[107px] sm:h-[107px] justify-center items-center shadow-inner shadow-neutral-700/50 bg-black/80 backdrop-blur-[1px]"
                 >
                   {typeof tech.icon === "string" ? (
                     <img
                       src={tech.icon}
                       alt={tech.name}
-                      className=" w-10 h-10 md:w-12 md:h-12 object-contain group-hover:scale-125 filter group-hover:brightness-110 
-                     transition-all duration-300"
+                      className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 object-contain group-hover:scale-125 filter group-hover:brightness-110 transition-all duration-300"
                     />
                   ) : (
                     <tech.icon 
-                      className="w-10 h-10 md:w-12 md:h-12 group-hover:scale-125 transition-all duration-300" 
+                      className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 group-hover:scale-125 transition-all duration-300" 
                       style={{ color: tech.color }}
                     />
                   )}
-                  <span className="text-sm font-semibold text-center mt-2 md:mt-1">
+                  <span className="text-xs sm:text-sm font-semibold text-center mt-1.5 leading-tight">
                     {tech.name}
                   </span>
                 </div>
