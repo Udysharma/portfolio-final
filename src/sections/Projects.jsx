@@ -39,7 +39,7 @@ const projects = [
     github: "https://github.com/Udysharma/ai-interview-prep",
   },
   {
-    id: 5,
+    id: 3,
     title: "DentSAM 🦷",
     description:
       "AI-powered dental X-Ray & OPG analysis platform that detects 6 dental anomalies using YOLO11 deep learning, generates PDF diagnostic reports, and manages patient records.",
@@ -69,7 +69,7 @@ const projects = [
     github: "https://github.com/Udysharma/medibook",
   },
   {
-    id: 3,
+    id: 5,
     title: "Resumind 📄",
     description:
       "AI-driven resume analyzer that gives ATS scores, stores resumes, and provides actionable insights — all wrapped in a sleek modern UI.",
@@ -269,9 +269,8 @@ const Projects = () => {
                         setDirection(i > index ? 1 : -1);
                         setIndex(i);
                       }}
-                      className={`w-2.5 h-2.5 rounded-full cursor-pointer transition-all ${
-                        i === index ? "bg-blue-400 scale-125" : "bg-white/30"
-                      }`}
+                      className={`w-2.5 h-2.5 rounded-full cursor-pointer transition-all ${i === index ? "bg-blue-400 scale-125" : "bg-white/30"
+                        }`}
                     />
                   ))}
                   <button
