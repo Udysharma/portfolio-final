@@ -95,7 +95,7 @@ const projects = [
       { icon: SiPytorch, color: "#EE4C2C" },
       { icon: SiDocker, color: "#2496ED" },
     ],
-    live: "https://github.com/Udysharma/DentSAM",
+    live: "https://dent-sam-two.vercel.app/",
     github: "https://github.com/Udysharma/DentSAM",
   },
   {
