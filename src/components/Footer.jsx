@@ -97,7 +97,7 @@ const Footer = () => {
 
             <div className="grid grid-cols-2 md:flex md:flex-col gap-2.5 sm:gap-3 text-sm font-medium text-neutral-300">
               <motion.a
-                href="https://github.com/Udysharma/portfolio-final"
+                href="https://github.com/Udysharma"
                 target="_blank"
                 rel="noreferrer"
                 whileHover={{ x: 4 }}

@@ -144,7 +144,7 @@ const Contact = () => {
 
             <div className="flex items-center gap-6 text-sm font-medium text-neutral-300">
               <a
-                href="https://github.com/Udysharma/portfolio-final"
+                href="https://github.com/Udysharma"
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-blue-400 transition-colors inline-flex items-center gap-1.5 group"
