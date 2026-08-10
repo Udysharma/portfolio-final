@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaArrowLeft, FaArrowRight, FaArrowUpRightFromSquare, FaGithub } from "react-icons/fa6";
 import { SiPython, SiDocker, SiFastapi, SiPytorch } from "react-icons/si";
@@ -30,16 +30,6 @@ const expo = reactnative;
 const projects = [
   {
     id: 1,
-    title: "Interview SideKick 💬",
-    description:
-      "AI-powered interview prep assistant that generates smart questions, personalized feedback, and integrates live voice interviews.",
-    image: "/interviewimage.png",
-    tech: [typescript, postgres, drizzle, neon, tailwind, nextjs, authjs, vapi],
-    live: "https://interviewsidekick25.vercel.app/",
-    github: "https://github.com/Udysharma/ai-interview-prep",
-  },
-  {
-    id: 3,
     title: "DentSAM 🦷",
     description:
       "AI-powered dental X-Ray & OPG analysis platform that detects 6 dental anomalies using YOLO11 deep learning, generates PDF diagnostic reports, and manages patient records.",
@@ -60,6 +50,16 @@ const projects = [
   },
   {
     id: 2,
+    title: "Interview SideKick 💬",
+    description:
+      "AI-powered interview prep assistant that generates smart questions, personalized feedback, and integrates live voice interviews.",
+    image: "/interviewimage.png",
+    tech: [typescript, postgres, drizzle, neon, tailwind, nextjs, authjs, vapi],
+    live: "https://interviewsidekick25.vercel.app/",
+    github: "https://github.com/Udysharma/ai-interview-prep",
+  },
+  {
+    id: 3,
     title: "MediBook 🏥",
     description:
       "Comprehensive healthcare booking platform connecting patients, doctors, and clinics seamlessly — with full admin control.",
@@ -69,7 +69,7 @@ const projects = [
     github: "https://github.com/Udysharma/medibook",
   },
   {
-    id: 5,
+    id: 4,
     title: "Resumind 📄",
     description:
       "AI-driven resume analyzer that gives ATS scores, stores resumes, and provides actionable insights — all wrapped in a sleek modern UI.",
@@ -79,7 +79,7 @@ const projects = [
     github: "https://github.com/Udysharma/resume-analyzer-ai",
   },
   {
-    id: 4,
+    id: 5,
     title: "Converso 🧠",
     description:
       "Interactive platform for creating and chatting with personalized AI companions that adapt to user learning styles.",
@@ -139,10 +139,7 @@ const Projects = () => {
     setIndex((prev) => (prev === 0 ? projects.length - 1 : prev - 1));
   };
 
-  useEffect(() => {
-    const timer = setInterval(next, 7000);
-    return () => clearInterval(timer);
-  }, []);
+
 
   const project = projects[index];
 
