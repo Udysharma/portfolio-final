@@ -849,7 +849,7 @@ export default function ParticleNetwork() {
           onClick={() => setIsGameActive((prev) => !prev)}
           className={`group relative flex items-center gap-2.5 px-4 py-2 rounded-full border text-xs font-bold transition-all duration-300 shadow-xl backdrop-blur-md hover:scale-105 active:scale-95 ${
             isGameActive
-              ? "bg-blue-600/30 text-blue-300 border-blue-500/60 hover:bg-blue-600/40 shadow-[0_0_20px_rgba(59,130,246,0.5)]"
+              ? "bg-blue-600 text-white border-blue-400 hover:bg-blue-500 shadow-[0_0_20px_rgba(37,99,235,0.8)]"
               : "bg-zinc-950/90 text-neutral-200 border-zinc-800 hover:border-blue-500/60 hover:text-blue-300 shadow-[0_0_15px_rgba(0,0,0,0.8)]"
           }`}
         >
@@ -859,7 +859,7 @@ export default function ParticleNetwork() {
             className={`w-2.5 h-2.5 rounded-full transition-all ${
               isGameActive
                 ? "bg-emerald-400 shadow-[0_0_10px_#34d399]"
-                : "bg-blue-500 shadow-[0_0_10px_#3b82f6]"
+                : "bg-blue-400 shadow-[0_0_10px_#60a5fa]"
             }`}
           />
 
@@ -886,7 +886,7 @@ export default function ParticleNetwork() {
             </span>
           ) : null}
           <span className="w-[1px] h-3 bg-slate-700" />
-          <span className="text-purple-300 font-bold">{hudData.distance} KM</span>
+          <span className="text-blue-400 font-bold">{hudData.distance} KM</span>
         </div>
       )}
     </>
