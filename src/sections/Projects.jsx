@@ -242,16 +242,6 @@ const Projects = () => {
                 alt={activeProject.title}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute top-4 left-4 flex items-center gap-2">
-                <span className="text-xs font-medium px-3 py-1 rounded-md bg-black/80 backdrop-blur-md text-blue-300 border border-blue-500/20">
-                  {activeProject.category}
-                </span>
-                {activeProject.badge && (
-                  <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-zinc-900/90 text-neutral-300 border border-zinc-700">
-                    {activeProject.badge}
-                  </span>
-                )}
-              </div>
             </div>
 
             {/* Project Details (Right / Bottom - 5 Cols) */}
