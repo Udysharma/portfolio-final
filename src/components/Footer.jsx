@@ -52,9 +52,8 @@ const Footer = () => {
             <motion.div
               whileHover={{ scale: 1.03 }}
               transition={{ type: "spring", stiffness: 400 }}
-              className="flex items-center gap-3 cursor-pointer w-fit"
+              className="flex items-center gap-2 cursor-pointer w-fit"
             >
-              <img src={logo} alt="Uday Sharma Logo" className="rounded-full w-9 h-9 border border-zinc-800" />
               <span className="font-extrabold text-xl text-white tracking-tight">Uday Sharma</span>
             </motion.div>
 
