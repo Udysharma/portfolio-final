@@ -25,10 +25,10 @@ const About = () => {
 
   return (
     <section
-      className="mb-5 grid md:grid-cols-2 lg:grid-cols-3 items-center md:px-3"
+      className="mb-5 grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-center px-6 sm:px-10"
       id="about"
     >
-      <div className="border border-neutral-700 bg-neutral-950 bg-opacity-65 rounded-3xl w-[94%] mx-auto p-5 lg:h-[500px]">
+      <div className="border border-neutral-700 bg-neutral-950 bg-opacity-65 rounded-3xl w-full p-5 lg:h-[500px]">
           <div className="h-40 overflow-hidden flex justify-center items-center">
             <img
               src={grid1}
@@ -48,7 +48,7 @@ const About = () => {
       </div>
 
     
-      <div className="border border-neutral-700 bg-neutral-950 bg-opacity-65 my-5 rounded-3xl w-[94%] mx-auto p-5 md:col-start-2 md:row-start-1 lg:h-[530px]">
+      <div className="border border-neutral-700 bg-neutral-950 bg-opacity-65 my-5 rounded-3xl w-full p-5 md:col-start-2 md:row-start-1 lg:h-[530px]">
         <div className="grid place-items-center my-3 mb-10 overflow-hidden">
           <Earth />
         </div>
@@ -66,7 +66,7 @@ const About = () => {
       </div>
 
       <div className="">
-        <div className="border border-neutral-700 bg-neutral-950 bg-opacity-65 md:-mt-[10%] lg:mt-5 my-5 rounded-3xl w-[94%] mx-auto p-5">
+        <div className="border border-neutral-700 bg-neutral-950 bg-opacity-65 md:-mt-[10%] lg:mt-5 my-5 rounded-3xl w-full p-5">
           <img src={grid3} />
           <span className="font-semibold">Why I code?</span>
           <p className="mt-2 text-neutral-300 text-sm">
@@ -75,7 +75,7 @@ const About = () => {
           </p>
         </div>
 
-        <div className="border border-neutral-700 bg-neutral-950 bg-opacity-65 my-5 relative rounded-3xl w-[94%] mx-auto p-5 md:hidden lg:block md:col-start-2 md:row-start-2 sm:h-[400px] md:h-[300px] lg:h-[250px]">
+        <div className="border border-neutral-700 bg-neutral-950 bg-opacity-65 my-5 relative rounded-3xl w-full p-5 md:hidden lg:block md:col-start-2 md:row-start-2 sm:h-[400px] md:h-[300px] lg:h-[250px]">
           <div className="overflow-hidden">
             <img
               src={grid4}
@@ -101,7 +101,7 @@ const About = () => {
           </div>
         </div>
       </div>
-      <div className="border border-neutral-700 bg-neutral-950 bg-opacity-65 my-5 relative rounded-3xl w-[94%] mx-auto p-5 hidden md:block lg:hidden md:col-start-2 md:row-start-2 sm:h-[400px] md:h-[300px] lg:h-[250px]">
+      <div className="border border-neutral-700 bg-neutral-950 bg-opacity-65 my-5 relative rounded-3xl w-full p-5 hidden md:block lg:hidden md:col-start-2 md:row-start-2 sm:h-[400px] md:h-[300px] lg:h-[250px]">
           <div className="overflow-hidden">
             <img
               src={grid4}

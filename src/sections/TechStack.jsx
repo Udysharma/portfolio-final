@@ -91,9 +91,9 @@ const grouped = techstack.reduce((acc, item) => {
 
 export const TechStack = () => {
   return (
-    <section id="tech-stack" className="py-12 px-4 sm:px-5 md:px-10">
+    <section id="tech-stack" className="py-12 px-6 sm:px-10">
       <h2 className="text-4xl font-bold mb-6">My Tech Stack</h2>
-      <p className=" text-neutral-400 mx-auto mb-12 text-base md:text-base">
+      <p className=" text-neutral-400 mb-12 text-base md:text-base">
         I specialize in a variety of languages, frameworks, and tools that allow
         me to build robust and scalable applications, with expertise in both
         frontend and backend development to deliver high-quality software
@@ -106,7 +106,7 @@ export const TechStack = () => {
             <h3 className="text-2xl font-semibold mb-6 text-gray-300">
               {category}
             </h3>
-            <div className="flex flex-wrap sm:gap-5 gap-2.5 max-w-6xl">
+            <div className="flex flex-wrap sm:gap-5 gap-2.5 w-full">
               {items.map((tech) => (
                 <div
                   key={tech.id}

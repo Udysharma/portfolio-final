@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaArrowLeft, FaArrowRight, FaArrowUpRightFromSquare, FaGithub } from "react-icons/fa6";
+import Certifications from "./Certifications";
 
 // 🧠 Tech stack icons
 import javascript from "../assets/images/assets/js.png";
@@ -64,7 +65,7 @@ const projects = [
     github: "https://github.com/Udysharma/saas-app",
   },
   {
-    id: 5,
+    id: 6,
     title: "Echo AI Chatbot 🤖",
     description:
       "Chat anonymously or sign in to save your conversations — an AI chatbot powered by Google Gemini and Supabase.",
@@ -74,7 +75,7 @@ const projects = [
     github: "https://github.com/Udysharma/echo-ai-chatbot",
   },
   {
-    id: 6,
+    id: 7,
     title: "MediCare 📱",
     description:
       "Mobile app that simplifies medical appointment booking using React Native and Expo for accessible healthcare scheduling.",
@@ -122,25 +123,25 @@ const Projects = () => {
   const project = projects[index];
 
   return (
-    <section id="projects" className="py-20 overflow-hidden md:mb-40 lg:mb-0 px-4 md:px-8  text-white">
+    <section id="projects" className="py-20 overflow-hidden md:mb-40 lg:mb-0 px-6 sm:px-10 text-white">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7 }}
-        className="max-w-6xl mx-auto text-center mb-24 sm:mb-32 md:mb-[20%] lg:mb-0"
+        className="mb-10"
       >
         <h2 className="text-4xl md:text-5xl font-extrabold mb-3 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-pink-500">
           Selected Works ✨
         </h2>
-        <p className="text-neutral-300 max-w-2xl mx-auto text-base md:text-lg">
+        <p className="text-neutral-300 max-w-2xl text-base md:text-lg">
           Projects that combine design, AI, and full-stack engineering to deliver
           modern, performant, and user-centric experiences.
         </p>
       </motion.div>
 
       {/* Project Card */}
-      <div className="relative max-w-6xl mx-auto min-h-[500px] flex justify-center items-center">
+      <div className="relative min-h-[500px] flex justify-start items-center">
         <AnimatePresence custom={direction} initial={false} mode="sync">
           <motion.div
             key={project.id}
@@ -255,6 +256,9 @@ const Projects = () => {
           </motion.div>
         </AnimatePresence>
       </div>
+
+      {/* Certifications embedded below Selected Works */}
+      <Certifications />
     </section>
   );
 };

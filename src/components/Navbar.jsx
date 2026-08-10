@@ -87,8 +87,8 @@ export function Navbar({ onOpenResume }) {
     { name: "Contact", href: "#contact" },
   ];
   return (
-    <nav className="fixed  top-2 left-2 right-2 border border-neutral-800 rounded-2xl p-3 py-5 z-50 bg-neutral-950/80 backdrop-blur-[2px]">
-      <div className="flex justify-between">
+    <nav className="fixed top-0 left-0 right-0 border-b border-neutral-800 py-4 z-50 bg-neutral-950/80 backdrop-blur-[2px]">
+      <div className="w-full px-6 sm:px-10 flex justify-between items-center">
         <div className="flex items-center gap-3">
           <img src={logo} alt="my_image" className="rounded-full w-10" />
           <span className="font-semibold text-xl">Uday Sharma</span>

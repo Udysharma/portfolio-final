@@ -4,14 +4,16 @@ import Switch from "../components/Switch";
 // import Atom from "../components/Atom"
 import { resumeUrl } from "../constants/resume";
 
+import ParticleNetwork from "../components/ParticleNetwork";
+
 import wavingHand from "../images/waving-hand.png";
-import bg from "../images/giph.webp";
 
 const Home = ({ onOpenResume }) => {
   return (
-    <section className="relative w-full h-[700px]" id="home">
-      <div className="absolute w-full h-full lg:h-[750px] bg-black bg-opacity-70 flex flex-col items-center pt-36">
-        <div className="flex items-center gap-2 text-sm sm:text-base md:mt-12">
+    <section className="relative w-full min-h-[780px] bg-black overflow-hidden pb-12" id="home">
+      <ParticleNetwork />
+      <div className="relative w-full h-full flex flex-col items-center pt-28 md:pt-32 pb-8 z-10">
+        <div className="flex items-center gap-2 text-sm sm:text-base md:mt-6">
           <Switch />
           <p>Available for new opportunities.</p>
         </div>
@@ -66,7 +68,7 @@ const Home = ({ onOpenResume }) => {
           initial={{ opacity: 0, y: -40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.8, ease: "easeOut" }}
-          className="flex gap-2 mt-24"
+          className="flex gap-2 mt-10 md:mt-14"
         >
           <div className="flex flex-wrap gap-4 mt-6">
             <a
@@ -110,13 +112,6 @@ const Home = ({ onOpenResume }) => {
           </a>
         </motion.div>
       </div>
-
-      {/* Background */}
-      <img
-        src={bg}
-        className="w-full lg:h-[750px] h-full object-cover"
-        alt="background"
-      />
     </section>
   );
 };
