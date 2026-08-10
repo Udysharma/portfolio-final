@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaArrowLeft, FaArrowRight, FaArrowUpRightFromSquare, FaGithub } from "react-icons/fa6";
+import { SiPython, SiDocker, SiFastapi, SiPytorch } from "react-icons/si";
 import Certifications from "./Certifications";
 
 // 🧠 Tech stack icons
@@ -83,7 +84,17 @@ const projects = [
     description:
       "AI-powered dental X-Ray & OPG analysis platform that detects 6 dental anomalies using YOLO11 deep learning, generates PDF diagnostic reports, and manages patient records.",
     image: "/dentsamimage.png",
-    tech: [react, typescript, nodejs, mongodb, express, tailwind],
+    tech: [
+      react,
+      typescript,
+      nodejs,
+      mongodb,
+      express,
+      { icon: SiPython, color: "#3776AB" },
+      { icon: SiFastapi, color: "#009688" },
+      { icon: SiPytorch, color: "#EE4C2C" },
+      { icon: SiDocker, color: "#2496ED" },
+    ],
     live: "https://github.com/Udysharma/DentSAM",
     github: "https://github.com/Udysharma/DentSAM",
   },
@@ -196,13 +207,19 @@ const Projects = () => {
 
                 {/* Tech Icons */}
                 <div className="flex flex-wrap gap-3 mb-6">
-                  {project.tech.map((tech, i) => (
+                  {project.tech.map((techItem, i) => (
                     <motion.div key={i} whileHover={{ scale: 1.1 }}>
-                      <img
-                        src={tech}
-                        alt="tech icon"
-                        className="w-9 h-9 object-contain p-1.5 rounded-lg border border-zinc-700 bg-zinc-800 shadow-md"
-                      />
+                      {typeof techItem === "string" ? (
+                        <img
+                          src={techItem}
+                          alt="tech icon"
+                          className="w-9 h-9 object-contain p-1.5 rounded-lg border border-zinc-700 bg-zinc-800 shadow-md"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 flex items-center justify-center p-1.5 rounded-lg border border-zinc-700 bg-zinc-800 shadow-md text-xl">
+                          <techItem.icon className="w-full h-full object-contain" style={{ color: techItem.color || "#38bdf8" }} />
+                        </div>
+                      )}
                     </motion.div>
                   ))}
                 </div>
