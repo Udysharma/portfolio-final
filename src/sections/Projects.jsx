@@ -56,22 +56,6 @@ const projects = [
   },
   {
     id: 2,
-    title: "Interview SideKick 💬",
-    tagline: "AI Real-Time Voice Interview Prep Platform",
-    description:
-      "AI-powered interview prep assistant that generates tailored questions, provides instant feedback, and integrates live real-time voice interview sessions.",
-    features: [
-      "Real-time voice AI interview simulation powered by Vapi",
-      "Tailored question sets adapted to candidate role & experience level",
-      "High-performance database using PostgreSQL, Neon DB, and Drizzle ORM",
-    ],
-    image: "/interviewimage.png",
-    tech: [typescript, postgres, drizzle, neon, tailwind, nextjs, authjs, vapi],
-    live: "https://interviewsidekick25.vercel.app/",
-    github: "https://github.com/Udysharma/ai-interview-prep",
-  },
-  {
-    id: 3,
     title: "MediBook 🏥",
     tagline: "Healthcare Booking & Clinic Management SaaS",
     description:
@@ -87,7 +71,7 @@ const projects = [
     github: "https://github.com/Udysharma/medibook",
   },
   {
-    id: 4,
+    id: 3,
     title: "Resumind 📄",
     tagline: "AI Resume Analyzer & ATS Score Optimizer",
     description:
@@ -103,7 +87,7 @@ const projects = [
     github: "https://github.com/Udysharma/resume-analyzer-ai",
   },
   {
-    id: 5,
+    id: 4,
     title: "Converso 🧠",
     tagline: "Adaptive AI Persona & Companion Chat Platform",
     description:
@@ -119,7 +103,7 @@ const projects = [
     github: "https://github.com/Udysharma/saas-app",
   },
   {
-    id: 6,
+    id: 5,
     title: "Echo AI Chatbot 🤖",
     tagline: "Anonymous & Authenticated Google Gemini Assistant",
     description:
@@ -135,7 +119,7 @@ const projects = [
     github: "https://github.com/Udysharma/echo-ai-chatbot",
   },
   {
-    id: 7,
+    id: 6,
     title: "MediCare 📱",
     tagline: "Cross-Platform Mobile Healthcare App",
     description:
