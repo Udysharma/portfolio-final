@@ -108,7 +108,7 @@ const Footer = () => {
               </motion.a>
 
               <motion.a
-                href="https://www.linkedin.com/in/udysharma/"
+                href="https://www.linkedin.com/in/udayxharma/"
                 target="_blank"
                 rel="noreferrer"
                 whileHover={{ x: 4 }}
@@ -120,7 +120,7 @@ const Footer = () => {
               </motion.a>
 
               <motion.a
-                href="https://leetcode.com/u/1amG9NZMqo/"
+                href="https://leetcode.com/u/udaysharma0707/"
                 target="_blank"
                 rel="noreferrer"
                 whileHover={{ x: 4 }}

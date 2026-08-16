@@ -98,13 +98,13 @@ const Home = ({ onOpenResume }) => {
           transition={{ duration: 0.8, delay: 1, ease: "easeOut" }}
           className="flex flex-wrap justify-center items-center gap-6 mt-10 text-white"
         >
-          <a href="https://www.linkedin.com/in/udysharma/">
+          <a href="https://www.linkedin.com/in/udayxharma/">
             <LinkedIn className="w-10 sm:w-12 hover:scale-110 duration-300" />
           </a>
           <a href="https://github.com/Udysharma">
             <GitHub className="w-10 sm:w-12 hover:scale-110 duration-300" />
           </a>
-          <a href="https://leetcode.com/u/1amG9NZMqo/">
+          <a href="https://leetcode.com/u/udaysharma0707/">
             <LeetCode className="w-10 sm:w-12 hover:scale-110 duration-300" />
           </a>
           <a href="mailto:udysharma@outlook.com">

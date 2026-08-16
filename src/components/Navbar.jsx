@@ -150,13 +150,13 @@ export function Navbar({ onOpenResume }) {
             </a>
 
             <div className="flex gap-8">
-              <a href="https://www.linkedin.com/in/udysharma/">
+              <a href="https://www.linkedin.com/in/udayxharma/">
                 <LinkedIn className="w-10 sm:w-12 hover:scale-110 duration-300" />
               </a>
               <a href="https://github.com/Udysharma">
                 <GitHub className="w-10 sm:w-12 hover:scale-110 duration-300" />
               </a>
-              <a href="https://leetcode.com/u/1amG9NZMqo/">
+              <a href="https://leetcode.com/u/udaysharma0707/">
                 <LeetCode className="w-10 sm:w-12 hover:scale-110 duration-300" />
               </a>
               <a href="mailto:udysharma@outlook.com">

@@ -18,7 +18,7 @@ Passionate about building scalable applications, cloud-native solutions, and mod
 <img src="https://img.shields.io/badge/🌐%20Portfolio-udaysharma.me-2563EB?style=for-the-badge"/>
 </a>
 
-<a href="https://www.linkedin.com/in/udysharma">
+<a href="https://www.linkedin.com/in/udayxharma/">
 <img src="https://img.shields.io/badge/LinkedIn-Uday%20Sharma-0077B5?style=for-the-badge&logo=linkedin"/>
 </a>
 
@@ -176,7 +176,7 @@ npm run build
 <img src="https://img.shields.io/badge/🌐%20Portfolio-Visit-blue?style=for-the-badge"/>
 </a>
 
-<a href="https://www.linkedin.com/in/udysharma">
+<a href="https://www.linkedin.com/in/udayxharma/">
 <img src="https://img.shields.io/badge/LinkedIn-Connect-blue?style=for-the-badge&logo=linkedin"/>
 </a>
 

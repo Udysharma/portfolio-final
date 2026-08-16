@@ -156,7 +156,7 @@ const Contact = () => {
                 </a>
 
                 <a
-                  href="https://linkedin.com"
+                  href="https://www.linkedin.com/in/udayxharma/"
                   target="_blank"
                   rel="noreferrer"
                   className="hover:text-blue-400 transition-colors inline-flex items-center gap-1.5 group"
