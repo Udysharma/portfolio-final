@@ -1,1 +1,1 @@
-export const resumeUrl = new URL("../../Final_resume.pdf", import.meta.url).href;
+export const resumeUrl = new URL("../../uday-final.pdf", import.meta.url).href;
