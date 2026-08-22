@@ -2,12 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+/* High Refresh Rate (144Hz+) Smooth Compositing & GPU Acceleration */
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 html {
-    scroll-behavior: smooth;
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-    background-color: #000000;
-    color: #ffffff;
-    font-family: 'Montserrat', sans-serif;
+  background-color: #000000;
+  color: #ffffff;
+  font-family: 'Montserrat', sans-serif;
+  overflow-x: hidden;
+}
+
+/* GPU composite layer hardware acceleration for smooth 144Hz animations */
+canvas {
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }

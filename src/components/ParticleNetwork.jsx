@@ -564,11 +564,13 @@ export default function ParticleNetwork() {
       };
       window.addEventListener("resize", onResize);
 
-      // ── NATIVE V-SYNC UNLOCKED RENDER LOOP (Zero Micro-Stutter) ────────────
+      // ── NATIVE V-SYNC UNLOCKED RENDER LOOP (144Hz Smooth EMA Filter) ──────
       const clock = new THREE.Clock();
       let cameraShake = 0;
       let distanceTraveled = 0;
       let lastHudUpdate = 0;
+      let smoothedDelta = 1 / 60;
+      const EMA_ALPHA = 0.2;
 
       const animate = () => {
         animId = requestAnimationFrame(animate);
@@ -576,14 +578,17 @@ export default function ParticleNetwork() {
         // Pause WebGL rendering if tab is hidden
         if (document.hidden) return;
 
-        const delta = Math.min(0.032, clock.getDelta());
-        const elapsed = clock.elapsedTime;
-        const frameScale = delta * 60;
-        const cameraLerp = Math.min(1, delta * 8);
+        const rawDelta = clock.getDelta();
+        const clampedDelta = Math.max(0.001, Math.min(0.05, rawDelta));
+        smoothedDelta = smoothedDelta + (clampedDelta - smoothedDelta) * EMA_ALPHA;
 
-        // Smooth mouse lerp
-        mouse3D.lerpX += (mouse3D.x - mouse3D.lerpX) * 0.12;
-        mouse3D.lerpY += (mouse3D.y - mouse3D.lerpY) * 0.12;
+        const elapsed = clock.elapsedTime;
+        const frameScale = smoothedDelta * 60;
+
+        // Smooth mouse lerp (frame-rate independent exponential decay)
+        const mouseLerpFactor = 1 - Math.exp(-8.5 * smoothedDelta);
+        mouse3D.lerpX += (mouse3D.x - mouse3D.lerpX) * mouseLerpFactor;
+        mouse3D.lerpY += (mouse3D.y - mouse3D.lerpY) * mouseLerpFactor;
 
         // ── MODE 1: GAME OFF ──────────────────────────────────────────────────
         if (!isGameActiveRef.current) {
@@ -591,6 +596,8 @@ export default function ParticleNetwork() {
           gameGroup.visible = false;
 
           const posAttr = minParticleGeo.attributes.position;
+          const returnFactor = 1 - Math.exp(-1.2 * smoothedDelta);
+
           for (let i = 0; i < MINIMAL_PARTICLE_COUNT; i++) {
             let px = posAttr.getX(i);
             let py = posAttr.getY(i);
@@ -601,14 +608,14 @@ export default function ParticleNetwork() {
             const dist = Math.sqrt(dx * dx + dy * dy);
 
             if (dist < 60) {
-              const push = (60 - dist) * 0.05;
+              const push = (60 - dist) * 0.05 * frameScale;
               px += (dx / (dist + 0.1)) * push;
               py += (dy / (dist + 0.1)) * push;
             }
 
-            px += (minOriginalPositions[i * 3] - px) * 0.02 + minVelocities[i].x;
-            py += (minOriginalPositions[i * 3 + 1] - py) * 0.02 + minVelocities[i].y;
-            pz += minVelocities[i].z;
+            px += (minOriginalPositions[i * 3] - px) * returnFactor + minVelocities[i].x * frameScale;
+            py += (minOriginalPositions[i * 3 + 1] - py) * returnFactor + minVelocities[i].y * frameScale;
+            pz += minVelocities[i].z * frameScale;
 
             if (pz < -100 || pz > 100) minVelocities[i].z *= -1;
 
@@ -633,7 +640,8 @@ export default function ParticleNetwork() {
           distanceTraveled += player.speed * frameScale;
         }
 
-        if (Date.now() - lastHudUpdate > 100) {
+        // Throttle React state update to preserve main-thread performance for 144Hz canvas
+        if (Date.now() - lastHudUpdate > 80) {
           lastHudUpdate = Date.now();
           const currentSpeedKmh = isCrashedRef.current ? 0 : Math.round(player.speed * 26);
           const currentKm = (distanceTraveled / 800).toFixed(1);
@@ -665,7 +673,7 @@ export default function ParticleNetwork() {
         sparkMat.opacity = 0.8 + 0.1 * Math.sin(elapsed * 1.5);
 
         if (!isCrashedRef.current) {
-          player.currentX += (player.targetX - player.currentX) * (0.15 * frameScale);
+          player.currentX = THREE.MathUtils.damp(player.currentX, player.targetX, 10, smoothedDelta);
           player.currentX = THREE.MathUtils.clamp(player.currentX, -42, 42);
 
           player.recoilZ *= Math.pow(0.85, frameScale);
@@ -679,14 +687,14 @@ export default function ParticleNetwork() {
 
           playerCarObj.wheels.forEach((w) => (w.rotation.x += player.speed * 0.08 * frameScale));
         } else {
-          player.spinY += 0.38;
-          player.tiltZ += 0.22;
-          player.recoilZ *= 0.92;
-          player.recoilX *= 0.92;
+          player.spinY += 0.38 * frameScale;
+          player.tiltZ += 0.22 * frameScale;
+          player.recoilZ *= Math.pow(0.92, frameScale);
+          player.recoilX *= Math.pow(0.92, frameScale);
 
           playerCarObj.group.rotation.y = player.spinY;
           playerCarObj.group.rotation.z = Math.sin(player.tiltZ) * 0.45;
-          playerCarObj.group.position.x += player.recoilX * 0.1;
+          playerCarObj.group.position.x += player.recoilX * 0.1 * frameScale;
           playerCarObj.group.position.z = 75 + player.recoilZ;
         }
 
@@ -699,11 +707,11 @@ export default function ParticleNetwork() {
 
         if (!isCrashedRef.current) {
           stripesLeft.forEach((s) => {
-            s.position.z += player.speed;
+            s.position.z += player.speed * frameScale;
             if (s.position.z > 150) s.position.z -= STRIPE_COUNT * 110;
           });
           stripesRight.forEach((s) => {
-            s.position.z += player.speed;
+            s.position.z += player.speed * frameScale;
             if (s.position.z > 150) s.position.z -= STRIPE_COUNT * 110;
           });
         }
@@ -756,10 +764,10 @@ export default function ParticleNetwork() {
               triggerInstantAutoRestart();
             }
           } else {
-            target.carObj.group.position.x += target.recoilX * 0.1;
-            target.carObj.group.position.z += target.recoilZ * 0.1;
-            target.recoilX *= 0.92;
-            target.recoilZ *= 0.92;
+            target.carObj.group.position.x += target.recoilX * 0.1 * frameScale;
+            target.carObj.group.position.z += target.recoilZ * 0.1 * frameScale;
+            target.recoilX *= Math.pow(0.92, frameScale);
+            target.recoilZ *= Math.pow(0.92, frameScale);
           }
         });
 
@@ -783,9 +791,9 @@ export default function ParticleNetwork() {
           shakeY = (Math.random() - 0.5) * cameraShake * 8;
         }
 
-        camera.position.x = THREE.MathUtils.lerp(camera.position.x, player.currentX * 0.35 + shakeX, cameraLerp);
-        camera.position.y = THREE.MathUtils.lerp(camera.position.y, 46 + shakeY + Math.sin(elapsed * 1.1) * 1.1, cameraLerp);
-        camera.position.z = THREE.MathUtils.lerp(camera.position.z, 170 + Math.sin(elapsed * 0.7) * 1.4 + shakeY * 0.02, cameraLerp * 0.8);
+        camera.position.x = THREE.MathUtils.damp(camera.position.x, player.currentX * 0.35 + shakeX, 8, smoothedDelta);
+        camera.position.y = THREE.MathUtils.damp(camera.position.y, 46 + shakeY + Math.sin(elapsed * 1.1) * 1.1, 8, smoothedDelta);
+        camera.position.z = THREE.MathUtils.damp(camera.position.z, 170 + Math.sin(elapsed * 0.7) * 1.4 + shakeY * 0.02, 6.4, smoothedDelta);
         camera.lookAt(player.currentX * 0.2, 4, -100);
 
         renderer.render(scene, camera);
