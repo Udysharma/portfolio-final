@@ -40,8 +40,6 @@ Explore my portfolio to discover my projects, certifications, technical skills, 
 
 # 🖥️ Portfolio Preview
 
-> Replace `preview.gif` with a GIF or screenshot of your own portfolio.
-
 <p align="center">
 
 <img src="./preview.gif" width="100%"/>
