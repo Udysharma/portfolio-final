@@ -1,21 +1,15 @@
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=300&color=gradient&customColorList=6,11,20&text=Uday%20Sharma&fontSize=65&fontColor=ffffff&animation=twinkling"/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=240&color=gradient&customColorList=6,11,20&text=Uday%20Sharma&fontSize=60&fontColor=ffffff&animation=twinkling"/>
 
-<h1>👋 Hi, I'm Uday Sharma</h1>
-
-<h3>Software Engineer • Full Stack Developer • DevOps • AI Enthusiast</h3>
+<h1>Uday Sharma — 3D Interactive Developer Portfolio</h1>
 
 <p>
-Passionate about building scalable applications, cloud-native solutions, and modern user experiences.
+Full Stack &amp; AI Engineer • Interactive Three.js Supercar Experience • Live GitHub Activity Telemetry
 </p>
 
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=28&pause=1000&color=38BDF8&center=true&vCenter=true&width=900&lines=Software+Engineer;Full+Stack+Developer;Java+%7C+Spring+Boot+%7C+React;AWS+Cloud+%7C+DevOps;Machine+Learning+Enthusiast;Always+Learning+New+Technologies"/>
-
-<br><br>
-
 <a href="https://udaysharma.me">
-<img src="https://img.shields.io/badge/🌐%20Portfolio-udaysharma.me-2563EB?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/Live%20Site-udaysharma.me-2563EB?style=for-the-badge"/>
 </a>
 
 <a href="https://www.linkedin.com/in/udayxharma/">
@@ -30,176 +24,86 @@ Passionate about building scalable applications, cloud-native solutions, and mod
 
 ---
 
-# 🌐 Live Portfolio
-
-## 🚀 https://udaysharma.me
-
-Explore my portfolio to discover my projects, certifications, technical skills, and development journey.
-
----
-
-# 🖥️ Portfolio Preview
+## Portfolio Preview
 
 <p align="center">
-
-<img src="./preview.gif" width="100%"/>
-
+  <img src="./preview.gif" width="100%" alt="Portfolio Preview"/>
 </p>
 
 ---
 
-# 🚀 About Me
+## Features
 
-<img align="right" width="350" src="https://media.tenor.com/GfSX-u7VGM4AAAAC/coding.gif">
-
-I'm a **Computer Science undergraduate** passionate about creating scalable software solutions and modern web applications.
-
-### Areas of Interest
-
-- 🌐 Full Stack Development
-- ☕ Spring Boot
-- ⚛️ React
-- ☁️ AWS Cloud
-- ⚙️ DevOps
-- 🤖 Machine Learning
-- 🔐 Cyber Security
+- **Playable 3D Night-Highway Scene (`Three.js`):** Interactive `ParticleNetwork.jsx` canvas with toggleable Game Mode (`WASD` + `Space` driving controls, speedometer HUD, smooth camera transitions, and `prefers-reduced-motion` support).
+- **Live GitHub Activity Heatmap:** Serverless `/api/github-contributions` endpoint (`api/github-contributions.js` + `lib/githubContributions.js` + Vite dev middleware) aligning contributions with the visitor's local date.
+- **Projects Showcase (`Projects.jsx`):** Category filtering (`All`, `AI & ML`, `Full-Stack`, `Mobile`), carousel & grid views, and case-study modal.
+- **Certifications & Experience (`Certifications.jsx`, `Experience.jsx`):** 4x AWS Certifications, NASSCOM Cloud Engineering credential, and engineering milestones.
+- **Interactive Resume Modal & Contact Form:** Built-in PDF preview/download/print (`Resume.jsx`) and EmailJS contact form with `mailto:` fallback (`Contact.jsx`).
 
 ---
 
-# 🛠 Tech Stack
+## Tech Stack
 
-<p align="center">
-
-<img src="https://skillicons.dev/icons?i=java,spring,react,nextjs,nodejs,express,tailwind,js,ts,python,cpp,mysql,postgres,mongodb,docker,git,github,linux,aws,vscode"/>
-
-</p>
+- **Frontend:** React 18, Vite 6, Three.js, Framer Motion, Tailwind CSS, Lucide React
+- **API & Tooling:** Vercel Serverless Functions, EmailJS, ESLint, PostCSS
 
 ---
 
-# ✨ Features
-
-- 🎨 Modern UI
-- 📱 Responsive Design
-- ⚡ Fast Performance
-- 🌙 Smooth Animations
-- 💼 Project Showcase
-- 📜 Certifications
-- 📄 Resume Download
-- 📬 Contact Form
-- 🔍 SEO Optimized
-
----
-
-# 📂 Project Structure
+## Project Structure
 
 ```text
-src/
-├── assets/
-├── components/
-├── pages/
-├── hooks/
-├── App.jsx
-└── main.jsx
+portfolio-final/
+├── api/
+│   └── github-contributions.js   # Vercel serverless endpoint (60s edge cache)
+├── lib/
+│   └── githubContributions.js    # Direct GitHub calendar scraper & parser
+├── public/                       # Project previews, favicons, robots.txt, sitemap.xml
+├── src/
+│   ├── components/               # Navbar, Footer, ParticleNetwork (3D), GitHubContributions, Resume, Earth
+│   ├── constants/                # Resume PDF reference
+│   ├── sections/                 # Home, About, Experience, Projects, Certifications, TechStack, Contact
+│   ├── App.jsx
+│   └── main.jsx
+├── .env.example
+├── index.html
+└── vite.config.js                # Includes local /api/github-contributions dev middleware
 ```
 
 ---
 
-# 🚀 Getting Started
-
-Clone the repository
+## Getting Started
 
 ```bash
-git clone https://github.com/Udysharma/portfolio-new.git
-```
-
-Navigate into the project
-
-```bash
-cd portfolio-new
-```
-
-Install dependencies
-
-```bash
+git clone https://github.com/Udysharma/portfolio-final.git
+cd portfolio-final
 npm install
-```
-
-Run locally
-
-```bash
 npm run dev
 ```
 
-Build production version
+### Optional Environment Variables
+
+Copy `.env.example` to `.env` if you want Contact Form submissions sent directly via EmailJS (otherwise submissions fall back to opening the visitor's default email client):
+
+```env
+VITE_EMAILJS_SERVICE_ID=
+VITE_EMAILJS_TEMPLATE_ID=
+VITE_EMAILJS_PUBLIC_KEY=
+```
+
+### Build & Lint
 
 ```bash
+npm run lint
 npm run build
+npm run preview
 ```
-
----
-
-# ⚙️ Development Workflow
-
-<p align="center">
-
-<img src="https://media.tenor.com/rePDfDWO3XoAAAAd/hacking.gif" width="500"/>
-
-</p>
-
----
-
-# 📚 Currently Learning
-
-```text
-███████████████████████████  Spring Boot
-
-████████████████████████░░░  AWS
-
-███████████████████████░░░░  Docker
-
-██████████████████████░░░░░  Kubernetes
-
-████████████████████████░░░  DevOps
-
-█████████████████████████░░  Machine Learning
-```
-
----
-
-# 🌍 Connect With Me
-
-<p align="center">
-
-<a href="https://udaysharma.me">
-<img src="https://img.shields.io/badge/🌐%20Portfolio-Visit-blue?style=for-the-badge"/>
-</a>
-
-<a href="https://www.linkedin.com/in/udayxharma/">
-<img src="https://img.shields.io/badge/LinkedIn-Connect-blue?style=for-the-badge&logo=linkedin"/>
-</a>
-
-<a href="https://github.com/Udysharma">
-<img src="https://img.shields.io/badge/GitHub-Follow-black?style=for-the-badge&logo=github"/>
-</a>
-
-</p>
-
-<p align="center">
-
-📧 **udysharma@outlook.com**
-
-</p>
 
 ---
 
 <div align="center">
 
-<img src="https://media.tenor.com/bCfpwMjfAi0AAAAd/cat-typing.gif" width="250"/>
+**Live at [https://udaysharma.me](https://udaysharma.me)** · Reach out at `udysharma@outlook.com`
 
-## ⭐ Thanks for visiting!
-
-If you like this project, consider giving it a **Star ⭐**
+If you like this project, consider giving it a **Star**!
 
 </div>
-
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&section=footer&height=180&color=gradient&customColorList=6,11,20"/>
