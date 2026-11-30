@@ -261,7 +261,7 @@ const Contact = () => {
                 {/* Name Input */}
                 <div>
                   <label htmlFor="contact-name" className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                    Your Name
+                    Your Name <span className="text-blue-400">*</span>
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -272,7 +272,7 @@ const Contact = () => {
                       value={formData.name}
                       onChange={handleChange}
                       required
-                      placeholder="Rohan Verma"
+                      placeholder="e.g. Name"
                       className="w-full pl-10 pr-4 py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500/80 transition-colors"
                     />
                   </div>
@@ -281,7 +281,7 @@ const Contact = () => {
                 {/* Email Input */}
                 <div>
                   <label htmlFor="contact-email" className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                    Your Email
+                    Your Email <span className="text-blue-400">*</span>
                   </label>
                   <div className="relative">
                     <Mail className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -292,7 +292,7 @@ const Contact = () => {
                       value={formData.email}
                       onChange={handleChange}
                       required
-                      placeholder="rohan.verma@example.com"
+                      placeholder="e.g. mail@example.com"
                       className="w-full pl-10 pr-4 py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500/80 transition-colors"
                     />
                   </div>
@@ -302,7 +302,7 @@ const Contact = () => {
               {/* Subject Input */}
               <div>
                 <label htmlFor="contact-subject" className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                  Subject / Inquiry Type
+                  Subject
                 </label>
                 <div className="flex flex-wrap gap-1.5 mb-2">
                   {["Full-Time Role", "Freelance Project", "AI / ML Collaboration", "Technical Discussion"].map((preset) => (
@@ -328,8 +328,7 @@ const Contact = () => {
                     name="subject"
                     value={formData.subject}
                     onChange={handleChange}
-                    required
-                    placeholder="e.g. Full-Stack SDE Role / Project Inquiry"
+                    placeholder="Project inquiry / Full-stack opportunity"
                     className="w-full pl-10 pr-4 py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500/80 transition-colors"
                   />
                 </div>
@@ -338,7 +337,7 @@ const Contact = () => {
               {/* Message Textarea */}
               <div>
                 <label htmlFor="contact-message" className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-                  Your Message
+                  Message <span className="text-blue-400">*</span>
                 </label>
                 <textarea
                   id="contact-message"
@@ -347,7 +346,7 @@ const Contact = () => {
                   onChange={handleChange}
                   required
                   rows={4}
-                  placeholder="Namaste Uday, I came across your portfolio and would love to connect..."
+                  placeholder="Tell me about your project, timeline, or open role..."
                   className="w-full p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500/80 transition-colors resize-none"
                 />
               </div>

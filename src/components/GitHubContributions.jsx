@@ -34,6 +34,13 @@ const THEMES = {
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+const formatLocalYyyyMmDd = (date = new Date()) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+
 const formatDateLabel = (dateStr) => {
   const [year, month, day] = dateStr.split("-").map(Number);
   if (!year || !month || !day) return dateStr;
@@ -71,12 +78,34 @@ const GitHubContributions = () => {
 
     const fetchContributions = async () => {
       try {
-        const res = await fetch(
-          `https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=${selectedYear}`,
-          { signal: controller.signal }
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const localToday = formatLocalYyyyMmDd();
+        let data = null;
+
+        // Primary: live GitHub calendar endpoint (respects visitor's local date, 60s cache)
+        try {
+          const liveRes = await fetch(
+            `/api/github-contributions?y=${encodeURIComponent(selectedYear)}&localToday=${encodeURIComponent(localToday)}`,
+            { signal: controller.signal }
+          );
+          if (liveRes.ok) {
+            const parsed = await liveRes.json();
+            if (Array.isArray(parsed?.contributions) && parsed.contributions.length > 0) {
+              data = parsed;
+            }
+          }
+        } catch (liveErr) {
+          if (liveErr.name === "AbortError") throw liveErr;
+        }
+
+        // Fallback: third-party mirror if serverless endpoint is unavailable
+        if (!data) {
+          const res = await fetch(
+            `https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=${selectedYear}`,
+            { signal: controller.signal }
+          );
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          data = await res.json();
+        }
 
         const list = Array.isArray(data?.contributions) ? data.contributions : [];
         const totalKey = selectedYear === "last" ? "lastYear" : selectedYear;
