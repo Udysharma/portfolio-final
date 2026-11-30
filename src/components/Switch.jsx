@@ -6,7 +6,7 @@ const Switch = () => {
     <StyledWrapper>
       <label className="switch-button" htmlFor="switch">
         <div className="switch-outer">
-          <input id="switch" type="checkbox" />
+          <input id="switch" type="checkbox" aria-label="Availability status indicator" />
           <div className="button">
             <span className="button-toggle" />
             <span className="button-indicator" />

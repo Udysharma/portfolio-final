@@ -1,10 +1,10 @@
 node_modules/
 dist/
+.env
+.env.local
 .vscode/
 .DS_Store
 *.log
 *.pdf
-!Uday resume.pdf
-!Final_resume.pdf
 !uday-final.pdf
 !Uday+Sharma_161138285.pdf.pdf

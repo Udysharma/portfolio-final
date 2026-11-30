@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Code2, Cpu, Database, Server, Cloud, Layers, Terminal, ShieldCheck } from "lucide-react";
+import { Code2, Database, Server, Cloud, Layers } from "lucide-react";
 
 import javascript from "../assets/images/assets/js.png";
 import typescript from "../assets/images/assets/ts.png";
@@ -90,6 +90,45 @@ const categoryIcons = {
 
 const filterTabs = ["All", "Languages", "Front-End", "Back-End", "Database & ORM", "DevOps & Cloud"];
 
+const TechCard = ({ tech, animated = false }) => {
+  const IconOrImg = tech.icon;
+  return (
+    <motion.div
+      layout={animated}
+      initial={animated ? { opacity: 0, scale: 0.9 } : undefined}
+      animate={animated ? { opacity: 1, scale: 1 } : undefined}
+      exit={animated ? { opacity: 0, scale: 0.9 } : undefined}
+      whileHover={{ scale: 1.05, y: -3 }}
+      transition={animated ? { duration: 0.2 } : { type: "spring", stiffness: 300, damping: 20 }}
+      className="group relative bg-zinc-950/80 backdrop-blur-xl border border-zinc-800/80 hover:border-blue-500/50 hover:bg-zinc-900/80 rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center transition-all duration-300 shadow-md hover:shadow-[0_0_20px_rgba(59,130,246,0.2)] cursor-pointer"
+    >
+      <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center mb-2">
+        {typeof IconOrImg === "string" ? (
+          <img
+            src={IconOrImg}
+            alt={tech.name}
+            loading="lazy"
+            className="w-8 h-8 sm:w-10 sm:h-10 object-contain group-hover:scale-110 transition-transform duration-300"
+          />
+        ) : (
+          <IconOrImg
+            className="w-8 h-8 sm:w-10 sm:h-10 group-hover:scale-110 transition-transform duration-300"
+            style={{ color: tech.color || "#38bdf8" }}
+          />
+        )}
+      </div>
+      <span className="text-xs font-semibold text-neutral-200 group-hover:text-white text-center leading-tight truncate w-full">
+        {tech.name}
+      </span>
+      {tech.level && (
+        <span className="mt-1.5 text-[10px] font-medium px-2 py-0.5 rounded-full bg-zinc-900/90 text-neutral-400 group-hover:text-blue-300 group-hover:border-blue-500/30 border border-zinc-800 transition-colors">
+          {tech.level}
+        </span>
+      )}
+    </motion.div>
+  );
+};
+
 export const TechStack = () => {
   const [activeTab, setActiveTab] = useState("All");
 
@@ -108,153 +147,106 @@ export const TechStack = () => {
       {/* Background Ambient Glow */}
       <div className="absolute top-1/3 left-10 w-96 h-96 bg-blue-600/10 blur-[130px] rounded-full pointer-events-none" />
 
-      {/* Header Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 25 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        viewport={{ once: true }}
-        className="mb-8"
-      >
-        <h2 className="text-4xl sm:text-5xl font-extrabold mb-3 tracking-tight text-white">
-          My Tech <span className="text-blue-400 font-normal text-3xl">Stack ⚡</span>
-        </h2>
+      <div className="w-full">
+        {/* Header Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          viewport={{ once: true }}
+          className="mb-8"
+        >
+          <h2 className="text-4xl sm:text-5xl font-extrabold mb-3 tracking-tight text-white">
+            My Tech <span className="text-blue-400 font-normal text-3xl">Stack ⚡</span>
+          </h2>
 
-        <p className="text-neutral-400 text-base sm:text-lg max-w-3xl leading-relaxed">
-          Languages, frameworks, databases, and cloud infrastructure engineered to build scalable web applications and AI-driven platforms.
-        </p>
-      </motion.div>
+          <p className="text-neutral-400 text-base sm:text-lg max-w-3xl leading-relaxed">
+            Languages, frameworks, databases, and cloud infrastructure engineered to build scalable web applications and AI-driven platforms.
+          </p>
+        </motion.div>
 
-      {/* Category Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2 mb-10 border-b border-zinc-800/80 pb-4">
-        {filterTabs.map((tab) => {
-          const isActive = activeTab === tab;
-          return (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`relative px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-300 ${
-                isActive
-                  ? "text-white"
-                  : "text-neutral-400 hover:text-neutral-200 hover:bg-zinc-900/50"
-              }`}
-            >
-              {isActive && (
-                <motion.div
-                  layoutId="activeTechTab"
-                  className="absolute inset-0 bg-blue-600 border border-blue-500 rounded-xl shadow-sm"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
-              )}
-              <span className="relative z-10 flex items-center gap-2">
-                {tab}
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-900 text-neutral-400 border border-zinc-800">
-                  {tab === "All"
-                    ? techstack.length
-                    : techstack.filter((t) => t.category === tab).length}
-                </span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Tech Cards Display */}
-      {activeTab === "All" ? (
-        <div className="space-y-10">
-          {Object.entries(groupedTech).map(([category, items], catIdx) => {
-            const IconComponent = categoryIcons[category] || Code2;
+        {/* Category Filter Tabs */}
+        <div className="flex flex-wrap items-center gap-2 mb-10 border-b border-zinc-800/80 pb-4">
+          {filterTabs.map((tab) => {
+            const isActive = activeTab === tab;
             return (
-              <motion.div
-                key={category}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: catIdx * 0.08 }}
-                viewport={{ once: true }}
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={`relative px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-300 ${
+                  isActive
+                    ? "text-white"
+                    : "text-neutral-400 hover:text-neutral-200 hover:bg-zinc-900/50"
+                }`}
               >
-                <h3 className="text-xl font-bold mb-4 text-neutral-300 flex items-center gap-2">
-                  <IconComponent className="w-4 h-4 text-blue-400" />
-                  <span>{category}</span>
-                  <span className="text-xs font-normal text-neutral-500">
-                    ({items.length})
+                {isActive && (
+                  <motion.div
+                    layoutId="activeTechTab"
+                    className="absolute inset-0 bg-blue-600 border border-blue-500 rounded-xl shadow-sm"
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-2">
+                  {tab}
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-900 text-neutral-400 border border-zinc-800">
+                    {tab === "All"
+                      ? techstack.length
+                      : techstack.filter((t) => t.category === tab).length}
                   </span>
-                </h3>
-
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 sm:gap-4">
-                  {items.map((tech) => (
-                    <motion.div
-                      key={tech.id}
-                      whileHover={{ scale: 1.05, y: -3 }}
-                      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                      className="group relative bg-zinc-950/80 backdrop-blur-xl border border-zinc-800/80 hover:border-blue-500/50 hover:bg-zinc-900/80 rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center transition-all duration-300 shadow-md hover:shadow-[0_0_20px_rgba(59,130,246,0.2)] cursor-pointer"
-                    >
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center mb-2">
-                        {typeof tech.icon === "string" ? (
-                          <img
-                            src={tech.icon}
-                            alt={tech.name}
-                            className="w-8 h-8 sm:w-10 sm:h-10 object-contain group-hover:scale-110 transition-transform duration-300"
-                          />
-                        ) : (
-                          <tech.icon
-                            className="w-8 h-8 sm:w-10 sm:h-10 group-hover:scale-110 transition-transform duration-300"
-                            style={{ color: tech.color || "#38bdf8" }}
-                          />
-                        )}
-                      </div>
-                      <span className="text-xs font-semibold text-neutral-200 group-hover:text-white text-center leading-tight truncate w-full">
-                        {tech.name}
-                      </span>
-                    </motion.div>
-                  ))}
-                </div>
-              </motion.div>
+                </span>
+              </button>
             );
           })}
         </div>
-      ) : (
-        <motion.div
-          layout
-          className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 sm:gap-4"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredTech.map((tech) => (
-              <motion.div
-                layout
-                key={tech.id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                whileHover={{ scale: 1.05, y: -3 }}
-                transition={{ duration: 0.2 }}
-                className="group relative bg-zinc-950/80 backdrop-blur-xl border border-zinc-800/80 hover:border-blue-500/50 hover:bg-zinc-900/80 rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center transition-all duration-300 shadow-md hover:shadow-[0_0_20px_rgba(59,130,246,0.2)] cursor-pointer"
-              >
-                <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center mb-2">
-                  {typeof tech.icon === "string" ? (
-                    <img
-                      src={tech.icon}
-                      alt={tech.name}
-                      className="w-8 h-8 sm:w-10 sm:h-10 object-contain group-hover:scale-110 transition-transform duration-300"
-                    />
-                  ) : (
-                    <tech.icon
-                      className="w-8 h-8 sm:w-10 sm:h-10 group-hover:scale-110 transition-transform duration-300"
-                      style={{ color: tech.color || "#38bdf8" }}
-                    />
-                  )}
-                </div>
-                <span className="text-xs font-semibold text-neutral-200 group-hover:text-white text-center leading-tight truncate w-full">
-                  {tech.name}
-                </span>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
-      )}
 
-      <p className="text-neutral-400 text-sm sm:text-base mt-12 leading-relaxed border-t border-zinc-900 pt-6">
-        Constantly expanding expertise across modern cloud ecosystems, serverless APIs, and AI integrations following industry best practices for clean code and scalability.
-      </p>
+        {/* Tech Cards Display */}
+        {activeTab === "All" ? (
+          <div className="space-y-10">
+            {Object.entries(groupedTech).map(([category, items], catIdx) => {
+              const IconComponent = categoryIcons[category] || Code2;
+              return (
+                <motion.div
+                  key={category}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: catIdx * 0.08 }}
+                  viewport={{ once: true }}
+                >
+                  <h3 className="text-xl font-bold mb-4 text-neutral-300 flex items-center gap-2">
+                    <IconComponent className="w-4 h-4 text-blue-400" />
+                    <span>{category}</span>
+                    <span className="text-xs font-normal text-neutral-500">
+                      ({items.length})
+                    </span>
+                  </h3>
+
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 sm:gap-4">
+                    {items.map((tech) => (
+                      <TechCard key={tech.id} tech={tech} />
+                    ))}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        ) : (
+          <motion.div
+            layout
+            className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 sm:gap-4"
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredTech.map((tech) => (
+                <TechCard key={tech.id} tech={tech} animated />
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        )}
+
+        <p className="text-neutral-400 text-sm sm:text-base mt-12 leading-relaxed border-t border-zinc-900 pt-6">
+          Constantly expanding expertise across modern cloud ecosystems, serverless APIs, and AI integrations following industry best practices for clean code and scalability.
+        </p>
+      </div>
     </section>
   );
 };

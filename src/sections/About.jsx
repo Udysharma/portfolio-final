@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Copy, Check, MapPin, Code2, Mail, ArrowUpRight, Sparkles } from "lucide-react";
+import { Copy, Check, ArrowUpRight } from "lucide-react";
 
 import grid1 from "../assets/grid1.png";
 import grid3 from "../assets/grid3.png";
@@ -8,6 +8,7 @@ import grid4 from "../assets/grid4.png";
 
 import Glowing from "../components/Glowing";
 import Earth from "../components/Earth";
+import GitHubContributions from "../components/GitHubContributions";
 
 const About = () => {
   const [copied, setCopied] = useState(false);
@@ -28,7 +29,8 @@ const About = () => {
       {/* Background Glow */}
       <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-96 h-96 bg-blue-600/10 blur-[130px] rounded-full pointer-events-none" />
 
-      {/* Header Section */}
+      <div className="w-full">
+        {/* Header Section */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -61,6 +63,7 @@ const About = () => {
               <img
                 src={grid1}
                 alt="Uday Sharma Profile"
+                loading="lazy"
                 className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent opacity-85 pointer-events-none" />
@@ -137,6 +140,7 @@ const About = () => {
                 <img
                   src={grid3}
                   alt="Why I code"
+                  loading="lazy"
                   className="w-full h-full object-contain group-hover:scale-105 transition-all duration-500"
                 />
               </div>
@@ -164,6 +168,7 @@ const About = () => {
                 <img
                   src={grid4}
                   alt="Contact Uday"
+                  loading="lazy"
                   className="w-full h-full object-contain group-hover:scale-105 transition-all duration-500"
                 />
               </div>
@@ -174,7 +179,9 @@ const About = () => {
                 </span>
 
                 <button
+                  type="button"
                   onClick={handleCopy}
+                  aria-label="Copy email address to clipboard"
                   className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white transition-colors"
                   title="Copy email to clipboard"
                 >
@@ -217,7 +224,7 @@ const About = () => {
 
         <div className="bg-zinc-950 border border-zinc-800/80 rounded-2xl p-5 text-center group hover:border-blue-500/50 transition-all shadow-md">
           <div className="text-3xl sm:text-4xl font-extrabold text-blue-400 mb-1 group-hover:scale-105 transition-transform">
-            2+
+            4
           </div>
           <div className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
             AWS Certifications
@@ -242,6 +249,10 @@ const About = () => {
           </div>
         </div>
       </motion.div>
+
+      {/* Live GitHub Contribution Graph */}
+      <GitHubContributions />
+      </div>
     </section>
   );
 };

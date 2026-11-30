@@ -69,6 +69,15 @@ const LeetCode = (props) => (
 
 export { LeetCode };
 
+const navItems = [
+  { name: "Home", href: "#" },
+  { name: "About", href: "#about" },
+  { name: "Tech Stack", href: "#tech-stack" },
+  { name: "Projects", href: "#projects" },
+  { name: "Certifications", href: "#certifications" },
+  { name: "Contact", href: "#contact" },
+];
+
 export function Navbar({ onOpenResume }) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -76,33 +85,25 @@ export function Navbar({ onOpenResume }) {
     setIsOpen((prevState) => !prevState);
   };
 
-  const navItems = [
-    { name: "Home", href: "#" },
-    { name: "About", href: "#about" },
-    { name: "Tech Stack", href: "#tech-stack" },
-    { name: "Projects", href: "#projects" },
-    { name: "Certifications", href: "#certifications" },
-    { name: "Contact", href: "#contact" },
-  ];
-
   return (
-    <motion.nav
+    <motion.header
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
       className="fixed top-0 left-0 right-0 border-b border-neutral-800 py-4 z-50 bg-neutral-950/80 backdrop-blur-[2px]"
     >
       <div className="w-full px-6 sm:px-10 flex justify-between items-center">
-        <motion.div
+        <motion.a
+          href="#"
           whileHover={{ scale: 1.04 }}
           transition={{ type: "spring", stiffness: 400 }}
           className="flex items-center gap-3 cursor-pointer"
         >
-          <img src={logo} alt="my_image" className="rounded-full w-10" />
-          <span className="font-semibold text-xl">Uday Sharma</span>
-        </motion.div>
+          <img src={logo} alt="Uday Sharma logo" className="rounded-full w-10 h-10 object-cover" />
+          <span className="font-semibold text-xl text-white">Uday Sharma</span>
+        </motion.a>
 
-        <nav className="hidden md:flex justify-center items-center gap-7 px-5">
+        <nav aria-label="Primary navigation" className="hidden md:flex justify-center items-center gap-7 px-5">
           {navItems.map((link) => (
             <motion.a
               key={link.name}
@@ -116,32 +117,43 @@ export function Navbar({ onOpenResume }) {
           ))}
         </nav>
 
-        <button onClick={toggleButton} className="md:hidden rounded-lg px-1.5">
+        <button
+          type="button"
+          onClick={toggleButton}
+          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isOpen}
+          className="md:hidden rounded-lg px-1.5 text-white"
+        >
           {isOpen ? <XIcon /> : <MenuIcon />}
         </button>
 
         <div
-          className={`absolute top-[88px] right-0 left-0 transform transition-all duration-300 origin-top md:hidden ${isOpen ? "opacity-100 scale-y-100" : "opacity-0 scale-y-0"
-            } border border-neutral-900 rounded-2xl bg-neutral-950/95 backdrop-blur-3xl`}
+          aria-hidden={!isOpen}
+          className={`absolute top-[73px] right-0 left-0 transform transition-all duration-300 origin-top md:hidden ${
+            isOpen
+              ? "opacity-100 scale-y-100 pointer-events-auto visible"
+              : "opacity-0 scale-y-0 pointer-events-none invisible"
+          } border border-neutral-900 rounded-2xl bg-neutral-950/95 backdrop-blur-3xl`}
         >
-          <div className="flex flex-col items-center gap-6 mt-8 pb-8 text-xl">
+          <nav aria-label="Mobile navigation" className="flex flex-col items-center gap-6 mt-8 pb-8 text-xl">
             {navItems.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
-                onClick={toggleButton}
+                onClick={() => setIsOpen(false)}
                 className="font-semibold hover:bg-zinc-800 rounded-lg w-[90%] mx-auto pl-5 py-2 hover:pl-10 duration-300"
               >
                 {link.name}
               </a>
             ))}
-          </div>
+          </nav>
 
           <div className="flex flex-col items-center gap-6 pb-6">
             <a
               href={resumeUrl}
               onClick={(event) => {
                 event.preventDefault();
+                setIsOpen(false);
                 onOpenResume();
               }}
               className="bg-blue-600 hover:bg-blue-500 w-10/12 mx-auto text-white font-bold py-2.5 px-8 text-center rounded duration-200"
@@ -150,22 +162,40 @@ export function Navbar({ onOpenResume }) {
             </a>
 
             <div className="flex gap-8">
-              <a href="https://www.linkedin.com/in/udayxharma/">
+              <a
+                href="https://www.linkedin.com/in/udayxharma/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn profile"
+              >
                 <LinkedIn className="w-10 sm:w-12 hover:scale-110 duration-300" />
               </a>
-              <a href="https://github.com/Udysharma">
+              <a
+                href="https://github.com/Udysharma"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub profile"
+              >
                 <GitHub className="w-10 sm:w-12 hover:scale-110 duration-300" />
               </a>
-              <a href="https://leetcode.com/u/udaysharma0707/">
+              <a
+                href="https://leetcode.com/u/udaysharma0707/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LeetCode profile"
+              >
                 <LeetCode className="w-10 sm:w-12 hover:scale-110 duration-300" />
               </a>
-              <a href="mailto:udysharma@outlook.com">
+              <a
+                href="mailto:udysharma@outlook.com"
+                aria-label="Send email to Uday Sharma"
+              >
                 <Gmail className="w-10 sm:w-12 hover:scale-110 duration-300" />
               </a>
             </div>
           </div>
         </div>
       </div>
-    </motion.nav>
+    </motion.header>
   );
 }

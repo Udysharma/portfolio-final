@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { FaArrowUp, FaGithub, FaLinkedin } from "react-icons/fa6";
 import { Mail, ArrowUpRight, Code2 } from "lucide-react";
-import logo from "../assets/mmm.png";
 
 const Footer = () => {
   const [showScroll, setShowScroll] = useState(false);
@@ -164,6 +163,7 @@ const Footer = () => {
           </div>
 
           <motion.button
+            type="button"
             onClick={scrollToTop}
             whileHover={{ y: -2 }}
             className="hover:text-blue-400 transition-colors inline-flex items-center gap-1.5"
@@ -177,6 +177,7 @@ const Footer = () => {
       {/* Floating Scroll-to-Top Button */}
       {showScroll && (
         <motion.button
+          type="button"
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.5 }}

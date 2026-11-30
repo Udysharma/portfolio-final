@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { SiAmazonwebservices } from "react-icons/si";
@@ -126,7 +126,8 @@ const Certifications = () => {
       {/* Background Glow */}
       <div className="absolute top-1/3 left-1/3 w-96 h-96 bg-blue-600/10 blur-[130px] rounded-full pointer-events-none" />
 
-      {/* Header Section */}
+      <div className="w-full">
+        {/* Header Section */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -149,6 +150,7 @@ const Certifications = () => {
           return (
             <button
               key={cat}
+              type="button"
               onClick={() => setActiveCategory(cat)}
               className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
                 isActive
@@ -212,7 +214,9 @@ const Certifications = () => {
                   ID: <span className="text-neutral-200">{cert.credentialId}</span>
                 </div>
                 <button
+                  type="button"
                   onClick={(e) => handleCopyId(cert.credentialId, e)}
+                  aria-label={`Copy credential ID ${cert.credentialId}`}
                   className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-neutral-300 hover:text-white transition-colors"
                   title="Copy Credential ID"
                 >
@@ -237,6 +241,7 @@ const Certifications = () => {
             </div>
           </motion.div>
         ))}
+      </div>
       </div>
 
       {/* Interactive Quick View Modal Dialog via React Portal */}
@@ -264,6 +269,7 @@ const Certifications = () => {
                 >
                   {/* Close Button */}
                   <button
+                    type="button"
                     onClick={() => setSelectedCert(null)}
                     aria-label="Close modal"
                     className="absolute top-5 right-5 p-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-neutral-400 hover:text-white transition-colors"
@@ -383,7 +389,7 @@ const Certifications = () => {
                           <selectedCert.icon className={`w-16 h-16 mb-4 ${selectedCert.iconColor}`} />
                           <h4 className="text-lg font-bold text-white mb-2">Official AWS Credential Verification</h4>
                           <p className="text-xs text-neutral-400 max-w-md mb-6 leading-relaxed">
-                            AWS CertMetrics credentials can be verified directly on Amazon's official verification portal using Credential ID: <span className="font-mono text-blue-400">{selectedCert.credentialId}</span>
+                            AWS CertMetrics credentials can be verified directly on Amazon&apos;s official verification portal using Credential ID: <span className="font-mono text-blue-400">{selectedCert.credentialId}</span>
                           </p>
                           <a
                             href={selectedCert.link}

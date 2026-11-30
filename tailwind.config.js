@@ -6,9 +6,6 @@ export default {
       fontFamily: {
         montserrat: ["Montserrat", "sans-serif"],
       },
-      backgroundImage: {
-        'contactImage': "url('./src/assets/terminal.png')",
-      }
     },
   },
   plugins: [],

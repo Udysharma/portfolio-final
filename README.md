@@ -186,7 +186,7 @@ npm run build
 
 <p align="center">
 
-📧 **udaysharma6x@gmail.com**
+📧 **udysharma@outlook.com**
 
 </p>
 

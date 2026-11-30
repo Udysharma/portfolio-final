@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import * as THREE from "three";
 
 // Color schemes for traffic supercars
 const TRAFFIC_COLORS = [
   { body: 0xcc1100, spoiler: 0x880000 },
   { body: 0x225588, spoiler: 0x113355 },
-  { body: 0x228844, spoiler: 0x115522 },
+  { body: 0x6d28d9, spoiler: 0x4c1d95 },
   { body: 0xddaa00, spoiler: 0x997700 },
   { body: 0x555555, spoiler: 0x222222 },
 ];
@@ -13,34 +14,104 @@ const TRAFFIC_COLORS = [
 const LANES = [-42, -14, 14, 42];
 
 // ── REUSED SHARED GEOMETRIES & MATERIALS (Zero GC / True Lag-Free) ───────────
-const sharedBaseGeo = new THREE.BoxGeometry(20, 3.5, 32);
-const sharedBaseMat = new THREE.MeshBasicMaterial({ color: 0x090a0f });
+const sharedShadowGeo = new THREE.PlaneGeometry(23, 36);
+sharedShadowGeo.rotateX(-Math.PI / 2);
+const sharedShadowMat = new THREE.MeshBasicMaterial({
+  color: 0x02040a,
+  transparent: true,
+  opacity: 0.65,
+  depthWrite: false,
+});
 
-const sharedBodyGeo = new THREE.BoxGeometry(18, 4.8, 26);
-const sharedCabinGeo = new THREE.BoxGeometry(12.5, 3.8, 13);
-const sharedCabinMat = new THREE.MeshBasicMaterial({ color: 0x020617 });
+const sharedBaseGeo = new THREE.BoxGeometry(20, 1.8, 33);
+const sharedBaseMat = new THREE.MeshPhongMaterial({ color: 0x0b0f19, shininess: 40 });
 
-const sharedWingGeo = new THREE.BoxGeometry(20, 1.2, 4.2);
-const sharedPillarGeo = new THREE.BoxGeometry(1.2, 3.8, 1.5);
-const sharedPillarMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
+const sharedBodyGeo = new THREE.BoxGeometry(18.2, 3.6, 28);
+const sharedHoodGeo = new THREE.BoxGeometry(16.6, 1.8, 11.5);
+const sharedCabinGeo = new THREE.BoxGeometry(12.2, 3.3, 12.5);
+const sharedCabinMat = new THREE.MeshPhongMaterial({
+  color: 0x050a18,
+  specular: 0x38bdf8,
+  shininess: 110,
+});
+const sharedWindshieldGeo = new THREE.BoxGeometry(11.4, 2.4, 4.6);
+const sharedMirrorGeo = new THREE.BoxGeometry(1.8, 0.8, 1.4);
 
-const sharedTailLightGeo = new THREE.BoxGeometry(6, 2.0, 1);
-const sharedHeadLightGeo = new THREE.BoxGeometry(4.5, 1.8, 0.8);
-const sharedHeadLightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+const sharedWingGeo = new THREE.BoxGeometry(20.4, 0.7, 3.8);
+const sharedPillarGeo = new THREE.BoxGeometry(0.9, 3.4, 1.8);
+const sharedPillarMat = new THREE.MeshPhongMaterial({ color: 0x1e293b, shininess: 60 });
 
-const sharedFlameGeo = new THREE.ConeGeometry(2.2, 10, 6);
+const sharedTailLightGeo = new THREE.BoxGeometry(5.6, 1.1, 0.8);
+const sharedTailBarGeo = new THREE.BoxGeometry(16.4, 0.45, 0.6);
+const sharedHeadLightGeo = new THREE.BoxGeometry(4.4, 1.2, 0.8);
+const sharedHeadLightMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+
+const sharedBeamGeo = new THREE.PlaneGeometry(18, 48);
+sharedBeamGeo.rotateX(-Math.PI / 2);
+const sharedBeamMat = new THREE.MeshBasicMaterial({
+  color: 0xfef08a,
+  transparent: true,
+  opacity: 0.06,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+});
+
+const sharedExhaustGeo = new THREE.CylinderGeometry(1.0, 1.2, 2.2, 10);
+sharedExhaustGeo.rotateX(Math.PI / 2);
+const sharedExhaustMat = new THREE.MeshPhongMaterial({ color: 0x64748b, shininess: 100 });
+
+const sharedFlameGeo = new THREE.ConeGeometry(1.6, 9, 8);
 sharedFlameGeo.rotateX(-Math.PI / 2);
 
-const sharedWheelGeo = new THREE.CylinderGeometry(3.8, 3.8, 3.5, 8);
+const sharedWheelGeo = new THREE.CylinderGeometry(3.7, 3.7, 3.4, 16);
 sharedWheelGeo.rotateZ(Math.PI / 2);
-const sharedWheelMat = new THREE.MeshBasicMaterial({ color: 0x020617 });
+const sharedWheelMat = new THREE.MeshPhongMaterial({ color: 0x090d16, shininess: 25 });
+const sharedRimGeo = new THREE.CylinderGeometry(2.2, 2.2, 3.6, 12);
+sharedRimGeo.rotateZ(Math.PI / 2);
+const sharedRimMat = new THREE.MeshPhongMaterial({
+  color: 0x94a3b8,
+  specular: 0xffffff,
+  shininess: 120,
+});
 
-export default function ParticleNetwork() {
+// Track module-level shared resources so unmount disposal never invalidates future mounts.
+const SHARED_RESOURCES = new Set([
+  sharedShadowGeo,
+  sharedShadowMat,
+  sharedBaseGeo,
+  sharedBaseMat,
+  sharedBodyGeo,
+  sharedHoodGeo,
+  sharedCabinGeo,
+  sharedCabinMat,
+  sharedWindshieldGeo,
+  sharedMirrorGeo,
+  sharedWingGeo,
+  sharedPillarGeo,
+  sharedPillarMat,
+  sharedTailLightGeo,
+  sharedTailBarGeo,
+  sharedHeadLightGeo,
+  sharedHeadLightMat,
+  sharedBeamGeo,
+  sharedBeamMat,
+  sharedExhaustGeo,
+  sharedExhaustMat,
+  sharedFlameGeo,
+  sharedWheelGeo,
+  sharedWheelMat,
+  sharedRimGeo,
+  sharedRimMat,
+]);
+
+export default function ParticleNetwork({ isGameActive: controlledGameActive, onToggleGame } = {}) {
   const mountRef = useRef(null);
-  const [isGameActive, setIsGameActive] = useState(false);
+  const [internalGameActive, setInternalGameActive] = useState(false);
+  const isGameActive = controlledGameActive !== undefined ? controlledGameActive : internalGameActive;
+  const toggleGame = onToggleGame || (() => setInternalGameActive((prev) => !prev));
   const [hudData, setHudData] = useState({
-    speed: 160,
-    distance: 0,
+    speed: 68,
+    distance: "0.0",
     score: 0,
     isNitro: false,
     isBraking: false,
@@ -50,18 +121,28 @@ export default function ParticleNetwork() {
   const isCrashedRef = useRef(false);
   const resetTimerRef = useRef(null);
   const isGameActiveRef = useRef(false);
+  const startRenderRef = useRef(null);
+  const gameControlRef = useRef({ setNitro: null, setBrake: null, resetSession: null });
 
   useEffect(() => {
     isGameActiveRef.current = isGameActive;
+    if (isGameActive) {
+      gameControlRef.current.resetSession?.();
+      startRenderRef.current?.();
+    }
   }, [isGameActive]);
 
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
 
-    let animId;
+    let isMounted = true;
+    let animId = null;
+    let cleanupThree = null;
+
     const timer = setTimeout(() => {
-      initThree();
+      if (!isMounted) return;
+      cleanupThree = initThree();
     }, 20);
 
     const initThree = () => {
@@ -81,11 +162,12 @@ export default function ParticleNetwork() {
       const renderer = new THREE.WebGLRenderer({
         antialias: true,
         powerPreference: "high-performance",
-        precision: "highp",
-        alpha: true,
+        precision: "mediump",
+        alpha: false,
       });
 
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      let activePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      renderer.setPixelRatio(activePixelRatio);
       renderer.setSize(mount.clientWidth, mount.clientHeight);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       mount.appendChild(renderer.domElement);
@@ -152,207 +234,427 @@ export default function ParticleNetwork() {
 
       const mouse3D = { x: 0, y: 20, lerpX: 0, lerpY: 20 };
 
-      // ── 1. ULTRA-LIGHT SKYSCRAPERS (8 Buildings) ─────────────────────────
+      // ── 1. REALISTIC NIGHT SKYLINE (Scrolling Lit Skyscrapers + Beacons) ─────
       const gameGroup = new THREE.Group();
-      const cityGroup = new THREE.Group();
-      const BUILDING_COUNT = 8;
+      const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.85);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
+      dirLight.position.set(45, 90, 60);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
+      rimLight.position.set(-50, 40, -80);
+      gameGroup.add(ambientLight, dirLight, rimLight);
 
-      const buildingMat = new THREE.MeshBasicMaterial({ color: 0x0a0f1d });
-      const windowMatAmber = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.15 });
-      const windowMatCyan = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.15 });
+      // Procedural skyscraper window texture (lit office/apartment grid)
+      const createWindowTexture = (accentHex) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 64;
+        canvas.height = 128;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#080d1a";
+        ctx.fillRect(0, 0, 64, 128);
+        for (let row = 4; row < 124; row += 8) {
+          for (let col = 4; col < 60; col += 8) {
+            const r = Math.random();
+            if (r > 0.42) {
+              ctx.fillStyle = r > 0.85 ? accentHex : r > 0.65 ? "#e2e8f0" : "#fbbf24";
+              ctx.globalAlpha = 0.35 + Math.random() * 0.55;
+              ctx.fillRect(col, row, 4, 5);
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      };
+
+      const cityGroup = new THREE.Group();
+      const BUILDING_COUNT = 16;
+      const buildings = [];
+
+      const winTexWarm = createWindowTexture("#f59e0b");
+      const winTexCool = createWindowTexture("#38bdf8");
+      const buildingMatWarm = new THREE.MeshLambertMaterial({ map: winTexWarm, emissive: 0x1e293b, emissiveIntensity: 0.35 });
+      const buildingMatCool = new THREE.MeshLambertMaterial({ map: winTexCool, emissive: 0x0f172a, emissiveIntensity: 0.4 });
+      const roofCapMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+      const beaconMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+      const beaconGeo = new THREE.SphereGeometry(1.3, 6, 6);
+
+      const podiumMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+      const lobbyGlowMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.45 });
 
       for (let i = 0; i < BUILDING_COUNT; i++) {
-        const w = 35 + Math.random() * 30;
-        const h = 70 + Math.random() * 90;
-        const d = 35 + Math.random() * 30;
+        const w = 36 + Math.random() * 34;
+        const h = 80 + Math.random() * 120;
+        const d = 36 + Math.random() * 34;
 
         const bGroup = new THREE.Group();
         const bGeo = new THREE.BoxGeometry(w, h, d);
-        const building = new THREE.Mesh(bGeo, buildingMat);
+        const building = new THREE.Mesh(bGeo, i % 2 === 0 ? buildingMatWarm : buildingMatCool);
         bGroup.add(building);
 
-        const winGeo = new THREE.BoxGeometry(w + 0.4, h * 0.6, d + 0.4);
-        const winMesh = new THREE.Mesh(winGeo, i % 2 === 0 ? windowMatAmber : windowMatCyan);
-        bGroup.add(winMesh);
+        // Ground-floor concrete podium & warm lobby entrance anchored into city ground
+        const podiumGeo = new THREE.BoxGeometry(w + 8, 16, d + 8);
+        const podiumMesh = new THREE.Mesh(podiumGeo, podiumMat);
+        podiumMesh.position.y = -h / 2 + 6;
+        bGroup.add(podiumMesh);
+
+        const lobbyGeo = new THREE.BoxGeometry(w + 8.6, 3.2, d + 8.6);
+        const lobbyMesh = new THREE.Mesh(lobbyGeo, lobbyGlowMat);
+        lobbyMesh.position.y = -h / 2 + 4.5;
+        bGroup.add(lobbyMesh);
+
+        // Stepped penthouse tier + red aviation beacon
+        const tierGeo = new THREE.BoxGeometry(w * 0.62, 12, d * 0.62);
+        const tierMesh = new THREE.Mesh(tierGeo, roofCapMat);
+        tierMesh.position.y = h / 2 + 6;
+        bGroup.add(tierMesh);
+
+        if (h > 130) {
+          const beacon = new THREE.Mesh(beaconGeo, beaconMat);
+          beacon.position.y = h / 2 + 13.5;
+          bGroup.add(beacon);
+        }
 
         const isLeft = i % 2 === 0;
-        const x = isLeft ? -240 - Math.random() * 100 : 240 + Math.random() * 100;
-        const z = 150 - i * 180;
-        bGroup.position.set(x, h / 2, z);
+        const x = isLeft ? -165 - Math.random() * 140 : 165 + Math.random() * 140;
+        const z = 180 - Math.floor(i / 2) * 210;
+        bGroup.position.set(x, h / 2 - 2, z);
 
         cityGroup.add(bGroup);
+        buildings.push(bGroup);
       }
       gameGroup.add(cityGroup);
 
-      // ── 2. GTA Streetlamp Posts (8 Lamps) ───────────────────────────────────
+      // ── 2. Highway Streetlamps + Arm + Light Pools on Asphalt ──────────────
       const lampGroup = new THREE.Group();
-      const LAMP_COUNT = 8;
+      const LAMP_COUNT = 10;
       const lamps = [];
 
-      const poleGeo = new THREE.CylinderGeometry(0.7, 1.0, 28, 6);
-      const poleMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
-      const bulbGeo = new THREE.BoxGeometry(3.5, 1.2, 2.5);
-      const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+      const poleGeo = new THREE.CylinderGeometry(0.6, 0.9, 28, 8);
+      const poleMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
+      const armGeo = new THREE.BoxGeometry(8, 0.7, 0.7);
+      const bulbGeo = new THREE.BoxGeometry(3.5, 0.9, 2.0);
+      const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      const lampPoolGeo = new THREE.PlaneGeometry(34, 42);
+      lampPoolGeo.rotateX(-Math.PI / 2);
+      const lampPoolMat = new THREE.MeshBasicMaterial({
+        color: 0xfde68a,
+        transparent: true,
+        opacity: 0.055,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
 
       for (let i = 0; i < LAMP_COUNT; i++) {
-        const zPos = 150 - i * 180;
+        const zPos = 150 - i * 165;
 
         const lGroupL = new THREE.Group();
         const poleL = new THREE.Mesh(poleGeo, poleMat);
         poleL.position.y = 14;
+        const armL = new THREE.Mesh(armGeo, poleMat);
+        armL.position.set(4, 27.5, 0);
         const bulbL = new THREE.Mesh(bulbGeo, bulbMat);
-        bulbL.position.set(3.5, 27, 0);
-        lGroupL.add(poleL, bulbL);
-        lGroupL.position.set(-78, 0, zPos);
+        bulbL.position.set(7.5, 27, 0);
+        const poolL = new THREE.Mesh(lampPoolGeo, lampPoolMat);
+        poolL.position.set(14, 0.25, 0);
+        lGroupL.add(poleL, armL, bulbL, poolL);
+        lGroupL.position.set(-76, 0, zPos);
 
         const lGroupR = new THREE.Group();
         const poleR = new THREE.Mesh(poleGeo, poleMat);
         poleR.position.y = 14;
+        const armR = new THREE.Mesh(armGeo, poleMat);
+        armR.position.set(-4, 27.5, 0);
         const bulbR = new THREE.Mesh(bulbGeo, bulbMat);
-        bulbR.position.set(-3.5, 27, 0);
-        lGroupR.add(poleR, bulbR);
-        lGroupR.position.set(78, 0, zPos);
+        bulbR.position.set(-7.5, 27, 0);
+        const poolR = new THREE.Mesh(lampPoolGeo, lampPoolMat);
+        poolR.position.set(-14, 0.25, 0);
+        lGroupR.add(poleR, armR, bulbR, poolR);
+        lGroupR.position.set(76, 0, zPos);
 
         lampGroup.add(lGroupL, lGroupR);
         lamps.push(lGroupL, lGroupR);
       }
       gameGroup.add(lampGroup);
 
-      // ── 3. Coastal Water Surface ────────────────────────────────────────────
+      // ── 3. City Ground Deck, Seawall & Coastal Water Surface ────────────────
       const waterGroup = new THREE.Group();
-      const waterGeo = new THREE.PlaneGeometry(500, 1600);
-      const waterMat = new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide });
+      const cityGroundGeo = new THREE.BoxGeometry(320, 2.4, 1800);
+      const cityGroundMat = new THREE.MeshLambertMaterial({ color: 0x162033 });
+      const groundLeft = new THREE.Mesh(cityGroundGeo, cityGroundMat);
+      const groundRight = new THREE.Mesh(cityGroundGeo, cityGroundMat);
+      groundLeft.position.set(-245, -1.4, -500);
+      groundRight.position.set(245, -1.4, -500);
+
+      const seawallGeo = new THREE.BoxGeometry(4, 3.2, 1800);
+      const seawallMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+      const seawallL = new THREE.Mesh(seawallGeo, seawallMat);
+      const seawallR = new THREE.Mesh(seawallGeo, seawallMat);
+      seawallL.position.set(-87, -0.4, -500);
+      seawallR.position.set(87, -0.4, -500);
+
+      const waterGeo = new THREE.PlaneGeometry(500, 1800);
+      const waterMat = new THREE.MeshLambertMaterial({
+        color: 0x091224,
+        side: THREE.DoubleSide,
+      });
 
       const waterLeft = new THREE.Mesh(waterGeo, waterMat);
       const waterRight = new THREE.Mesh(waterGeo, waterMat);
       waterLeft.rotation.x = -Math.PI / 2;
       waterRight.rotation.x = -Math.PI / 2;
-      waterLeft.position.set(-320, -2, -400);
-      waterRight.position.set(320, -2, -400);
-      waterGroup.add(waterLeft, waterRight);
+      waterLeft.position.set(-650, -2.8, -500);
+      waterRight.position.set(650, -2.8, -500);
+
+      // Subtle moon & horizon reflection
+      const moonGeo = new THREE.CircleGeometry(18, 24);
+      const moonMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.75 });
+      const moonMesh = new THREE.Mesh(moonGeo, moonMat);
+      moonMesh.position.set(-140, 175, -950);
+
+      waterGroup.add(groundLeft, groundRight, seawallL, seawallR, waterLeft, waterRight, moonMesh);
       gameGroup.add(waterGroup);
 
-      // ── 4. GTA Asphalt Highway & Concrete Curbs ─────────────────────────────
+      // ── 4. 4-Lane Asphalt Expressway, Guardrails, Shoulder & Trees ──────────
       const roadGroup = new THREE.Group();
 
-      const roadGeo = new THREE.PlaneGeometry(140, 1600);
-      const roadMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide });
+      const roadGeo = new THREE.PlaneGeometry(142, 1800);
+      const roadMat = new THREE.MeshLambertMaterial({
+        color: 0x151d2e,
+        side: THREE.DoubleSide,
+      });
       const roadPlane = new THREE.Mesh(roadGeo, roadMat);
       roadPlane.rotation.x = -Math.PI / 2;
-      roadPlane.position.set(0, 0, -400);
+      roadPlane.position.set(0, 0, -500);
       roadGroup.add(roadPlane);
 
-      const roadGlowGeo = new THREE.PlaneGeometry(180, 900);
+      const roadGlowGeo = new THREE.PlaneGeometry(170, 1000);
       const roadGlowMat = new THREE.MeshBasicMaterial({
         color: 0x38bdf8,
         transparent: true,
-        opacity: 0.05,
+        opacity: 0.035,
         side: THREE.DoubleSide,
         depthWrite: false,
       });
       const roadGlow = new THREE.Mesh(roadGlowGeo, roadGlowMat);
       roadGlow.rotation.x = -Math.PI / 2;
-      roadGlow.position.set(0, 0.2, -350);
+      roadGlow.position.set(0, 0.15, -350);
       roadGroup.add(roadGlow);
 
-      const curbGeo = new THREE.BoxGeometry(4, 3, 1600);
-      const curbMat = new THREE.MeshBasicMaterial({ color: 0x475569 });
+      // Concrete curbs + steel guardrails + embankment shoulders
+      const shoulderGeo = new THREE.BoxGeometry(16, 1.5, 1800);
+      const shoulderMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+      const shoulderLeft = new THREE.Mesh(shoulderGeo, shoulderMat);
+      const shoulderRight = new THREE.Mesh(shoulderGeo, shoulderMat);
+      shoulderLeft.position.set(-78, -0.5, -500);
+      shoulderRight.position.set(78, -0.5, -500);
+      roadGroup.add(shoulderLeft, shoulderRight);
+
+      const curbGeo = new THREE.BoxGeometry(2.2, 2.8, 1800);
+      const curbMat = new THREE.MeshLambertMaterial({ color: 0x64748b });
       const curbLeft = new THREE.Mesh(curbGeo, curbMat);
       const curbRight = new THREE.Mesh(curbGeo, curbMat);
-      curbLeft.position.set(-72, 1.5, -400);
-      curbRight.position.set(72, 1.5, -400);
+      curbLeft.position.set(-70, 1.4, -500);
+      curbRight.position.set(70, 1.4, -500);
       roadGroup.add(curbLeft, curbRight);
 
-      const STRIPE_COUNT = 14;
-      const stripeGeo = new THREE.PlaneGeometry(2.5, 20);
+      // Solid outer edge lines
+      const edgeLineGeo = new THREE.PlaneGeometry(1.2, 1800);
+      const edgeLineMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.55 });
+      const edgeL = new THREE.Mesh(edgeLineGeo, edgeLineMat);
+      const edgeR = new THREE.Mesh(edgeLineGeo, edgeLineMat);
+      edgeL.rotation.x = -Math.PI / 2;
+      edgeR.rotation.x = -Math.PI / 2;
+      edgeL.position.set(-60, 0.22, -500);
+      edgeR.position.set(60, 0.22, -500);
+      roadGroup.add(edgeL, edgeR);
+
+      // Guardrail posts & roadside palm/pine silhouettes scrolling past
+      const postGeo = new THREE.BoxGeometry(1.1, 3.8, 1.1);
+      const postMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+      const trunkGeo = new THREE.CylinderGeometry(0.9, 1.3, 14, 6);
+      const trunkMat = new THREE.MeshLambertMaterial({ color: 0x3f2e21 });
+      const foliageGeo = new THREE.ConeGeometry(7.5, 18, 7);
+      const foliageMat = new THREE.MeshLambertMaterial({ color: 0x0f3b2e });
+      const roadsideProps = [];
+      const PROP_COUNT = 14;
+
+      for (let i = 0; i < PROP_COUNT; i++) {
+        const zPos = 160 - i * 115;
+
+        const propL = new THREE.Group();
+        const postL = new THREE.Mesh(postGeo, postMat);
+        postL.position.set(-68, 2.2, 0);
+        propL.add(postL);
+
+        const propR = new THREE.Group();
+        const postR = new THREE.Mesh(postGeo, postMat);
+        postR.position.set(68, 2.2, 0);
+        propR.add(postR);
+
+        if (i % 2 === 0) {
+          const treeL = new THREE.Group();
+          const tL = new THREE.Mesh(trunkGeo, trunkMat);
+          tL.position.y = 7;
+          const fL = new THREE.Mesh(foliageGeo, foliageMat);
+          fL.position.y = 17;
+          treeL.add(tL, fL);
+          treeL.position.set(-83, -0.5, 0);
+          propL.add(treeL);
+
+          const treeR = new THREE.Group();
+          const tR = new THREE.Mesh(trunkGeo, trunkMat);
+          tR.position.y = 7;
+          const fR = new THREE.Mesh(foliageGeo, foliageMat);
+          fR.position.y = 17;
+          treeR.add(tR, fR);
+          treeR.position.set(83, -0.5, 0);
+          propR.add(treeR);
+        }
+
+        propL.position.z = zPos;
+        propR.position.z = zPos;
+        roadGroup.add(propL, propR);
+        roadsideProps.push(propL, propR);
+      }
+
+      // 3 Dashed lane dividers via InstancedMesh (2 draw calls instead of 48)
+      const STRIPE_COUNT = 16;
+      const stripeGeo = new THREE.PlaneGeometry(1.6, 18);
+      stripeGeo.rotateX(-Math.PI / 2);
       const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide });
-      const stripesLeft = [];
-      const stripesRight = [];
+      const centerStripeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide });
+
+      const laneStripeGroup = new THREE.Group();
+      const whiteStripes = new THREE.InstancedMesh(stripeGeo, stripeMat, STRIPE_COUNT * 2);
+      const yellowStripes = new THREE.InstancedMesh(stripeGeo, centerStripeMat, STRIPE_COUNT);
+      const dummy = new THREE.Object3D();
 
       for (let i = 0; i < STRIPE_COUNT; i++) {
-        const zPos = 150 - i * 110;
+        const zPos = 160 - i * 100;
+        dummy.position.set(-28, 0.28, zPos);
+        dummy.updateMatrix();
+        whiteStripes.setMatrixAt(i * 2, dummy.matrix);
 
-        const sL = new THREE.Mesh(stripeGeo, stripeMat);
-        sL.rotation.x = -Math.PI / 2;
-        sL.position.set(-24, 0.3, zPos);
-        roadGroup.add(sL);
-        stripesLeft.push(sL);
+        dummy.position.set(28, 0.28, zPos);
+        dummy.updateMatrix();
+        whiteStripes.setMatrixAt(i * 2 + 1, dummy.matrix);
 
-        const sR = new THREE.Mesh(stripeGeo, stripeMat);
-        sR.rotation.x = -Math.PI / 2;
-        sR.position.set(24, 0.3, zPos);
-        roadGroup.add(sR);
-        stripesRight.push(sR);
+        dummy.position.set(0, 0.28, zPos);
+        dummy.updateMatrix();
+        yellowStripes.setMatrixAt(i, dummy.matrix);
       }
+      whiteStripes.instanceMatrix.needsUpdate = true;
+      yellowStripes.instanceMatrix.needsUpdate = true;
+      laneStripeGroup.add(whiteStripes, yellowStripes);
+      roadGroup.add(laneStripeGroup);
 
       gameGroup.add(roadGroup);
 
-      // ── 5. Zero-GC Supercar Builder ─────────────────────────────────────────
+      // ── 5. Zero-GC Realistic Supercar Builder ───────────────────────────────
       const createSupercar = (bodyHex, spoilerHex) => {
         const car = new THREE.Group();
 
+        // Ground contact shadow
+        const shadowMesh = new THREE.Mesh(sharedShadowGeo, sharedShadowMat);
+        shadowMesh.position.set(0, 0.28, 0);
+        car.add(shadowMesh);
+
+        // Carbon splitter & lower chassis
         const baseMesh = new THREE.Mesh(sharedBaseGeo, sharedBaseMat);
-        baseMesh.position.y = 2.5;
+        baseMesh.position.set(0, 2.0, 0);
         car.add(baseMesh);
 
-        const bodyMat = new THREE.MeshBasicMaterial({ color: bodyHex });
+        // Metallic sculpted body + sloped hood
+        const bodyMat = new THREE.MeshPhongMaterial({
+          color: bodyHex,
+          specular: 0x94a3b8,
+          shininess: 95,
+        });
         const bodyMesh = new THREE.Mesh(sharedBodyGeo, bodyMat);
-        bodyMesh.position.set(0, 5.2, -1);
+        bodyMesh.position.set(0, 4.3, -0.5);
         car.add(bodyMesh);
 
+        const hoodMesh = new THREE.Mesh(sharedHoodGeo, bodyMat);
+        hoodMesh.position.set(0, 5.2, -9.2);
+        hoodMesh.rotation.x = 0.14;
+        car.add(hoodMesh);
+
+        // Tinted fastback cabin + sloped windshield + side mirrors
         const cabinMesh = new THREE.Mesh(sharedCabinGeo, sharedCabinMat);
-        cabinMesh.position.set(0, 9.0, -2);
+        cabinMesh.position.set(0, 7.3, 0.2);
         car.add(cabinMesh);
 
-        const wingMat = new THREE.MeshBasicMaterial({ color: spoilerHex });
+        const windshieldMesh = new THREE.Mesh(sharedWindshieldGeo, sharedCabinMat);
+        windshieldMesh.position.set(0, 6.8, -6.2);
+        windshieldMesh.rotation.x = 0.42;
+        car.add(windshieldMesh);
+
+        const mirrorL = new THREE.Mesh(sharedMirrorGeo, bodyMat);
+        const mirrorR = new THREE.Mesh(sharedMirrorGeo, bodyMat);
+        mirrorL.position.set(-7.6, 6.3, -4.5);
+        mirrorR.position.set(7.6, 6.3, -4.5);
+        car.add(mirrorL, mirrorR);
+
+        // Rear GT spoiler wing
+        const wingMat = new THREE.MeshPhongMaterial({ color: spoilerHex, shininess: 80 });
         const wingMesh = new THREE.Mesh(sharedWingGeo, wingMat);
-        wingMesh.position.set(0, 12.0, 12.0);
+        wingMesh.position.set(0, 9.8, 12.8);
 
         const pLeft = new THREE.Mesh(sharedPillarGeo, sharedPillarMat);
         const pRight = new THREE.Mesh(sharedPillarGeo, sharedPillarMat);
-        pLeft.position.set(-7, -2, 0);
-        pRight.position.set(7, -2, 0);
+        pLeft.position.set(-6.2, -1.7, 0);
+        pRight.position.set(6.2, -1.7, 0);
         wingMesh.add(pLeft, pRight);
         car.add(wingMesh);
 
+        // LED taillights + center light bar
         const tailLightMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
         const tlL = new THREE.Mesh(sharedTailLightGeo, tailLightMat);
         const tlR = new THREE.Mesh(sharedTailLightGeo, tailLightMat);
-        tlL.position.set(-5.8, 5.5, 15.2);
-        tlR.position.set(5.8, 5.5, 15.2);
-        car.add(tlL, tlR);
+        const tlBar = new THREE.Mesh(sharedTailBarGeo, tailLightMat);
+        tlL.position.set(-5.8, 4.9, 13.9);
+        tlR.position.set(5.8, 4.9, 13.9);
+        tlBar.position.set(0, 4.9, 13.95);
+        car.add(tlL, tlR, tlBar);
 
+        // Headlights + subtle asphalt headlight beam
         const hlL = new THREE.Mesh(sharedHeadLightGeo, sharedHeadLightMat);
         const hlR = new THREE.Mesh(sharedHeadLightGeo, sharedHeadLightMat);
-        hlL.position.set(-5.8, 4.8, -14.2);
-        hlR.position.set(5.8, 4.8, -14.2);
+        hlL.position.set(-5.8, 4.1, -14.8);
+        hlR.position.set(5.8, 4.1, -14.8);
         car.add(hlL, hlR);
 
-        const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 });
+        const beamMesh = new THREE.Mesh(sharedBeamGeo, sharedBeamMat);
+        beamMesh.position.set(0, 0.35, -38);
+        car.add(beamMesh);
+
+        // Dual exhaust tips & Nitro flames
+        const exL = new THREE.Mesh(sharedExhaustGeo, sharedExhaustMat);
+        const exR = new THREE.Mesh(sharedExhaustGeo, sharedExhaustMat);
+        exL.position.set(-3.0, 2.2, 16.0);
+        exR.position.set(3.0, 2.2, 16.0);
+        car.add(exL, exR);
+
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.92 });
         const flameLeft = new THREE.Mesh(sharedFlameGeo, flameMat);
         const flameRight = new THREE.Mesh(sharedFlameGeo, flameMat);
-        flameLeft.position.set(-2.5, 2.5, 20.5);
-        flameRight.position.set(2.5, 2.5, 20.5);
+        flameLeft.position.set(-3.0, 2.2, 20.5);
+        flameRight.position.set(3.0, 2.2, 20.5);
         car.add(flameLeft, flameRight);
-
-        const auraMat = new THREE.MeshBasicMaterial({
-          color: 0x38bdf8,
-          transparent: true,
-          opacity: 0.18,
-          depthWrite: false,
-        });
-        const aura = new THREE.Mesh(new THREE.TorusGeometry(16, 0.8, 10, 24), auraMat);
-        aura.rotation.x = Math.PI / 2;
-        aura.position.y = 6;
-        car.add(aura);
 
         const wheels = [];
 
-        [[-10.5, 3.8, -9], [10.5, 3.8, -9], [-10.5, 3.8, 9], [10.5, 3.8, 9]].forEach((pos) => {
-          const wheel = new THREE.Mesh(sharedWheelGeo, sharedWheelMat);
-          wheel.position.set(...pos);
-          car.add(wheel);
-          wheels.push(wheel);
+        [[-9.6, 3.7, -9.2], [9.6, 3.7, -9.2], [-9.6, 3.7, 9.2], [9.6, 3.7, 9.2]].forEach((pos) => {
+          const wheelGroup = new THREE.Group();
+          const tire = new THREE.Mesh(sharedWheelGeo, sharedWheelMat);
+          const rim = new THREE.Mesh(sharedRimGeo, sharedRimMat);
+          wheelGroup.add(tire, rim);
+          wheelGroup.position.set(...pos);
+          car.add(wheelGroup);
+          wheels.push(wheelGroup);
         });
 
         return {
@@ -363,12 +665,10 @@ export default function ParticleNetwork() {
           flameLeft,
           flameRight,
           tailLightMat,
-          aura,
-          auraMat,
         };
       };
 
-      const playerCarObj = createSupercar(0x1e293b, 0x0f172a);
+      const playerCarObj = createSupercar(0x064e3b, 0x022c22);
       playerCarObj.group.position.set(0, 0, 75);
       gameGroup.add(playerCarObj.group);
 
@@ -422,7 +722,9 @@ export default function ParticleNetwork() {
       const sparkParticles = new THREE.Points(sparkGeo, sparkMat);
       gameGroup.add(sparkParticles);
 
+      let sparksTimer = 0;
       const triggerCollisionSparks = (cx, cy, cz) => {
+        sparksTimer = 1.6;
         for (let i = 0; i < SPARK_COUNT; i++) {
           sparkPositions[i * 3] = cx;
           sparkPositions[i * 3 + 1] = cy;
@@ -435,15 +737,23 @@ export default function ParticleNetwork() {
           sparkVelocities[i * 3 + 1] = Math.random() * 14 + 4;
           sparkVelocities[i * 3 + 2] = Math.sin(angle) * force;
         }
+        sparkGeo.attributes.position.needsUpdate = true;
       };
 
       scene.add(gameGroup);
 
-      // ── Player Controls ─────────────────────────────────────────────────────
+      // ── Player Controls & Realistic Physics Constants ───────────────────────
+      const CRUISE_SPEED = 5.0; // ~120 KM/H
+      const NITRO_SPEED = 11.25; // ~270 KM/H
+      const BRAKE_SPEED = 1.4; // ~34 KM/H
+      const START_SPEED = 2.8; // ~67 KM/H launch
+
       const player = {
         targetX: 0,
         currentX: 0,
-        speed: 5.8,
+        speed: START_SPEED,
+        targetSpeed: CRUISE_SPEED,
+        pitchX: 0,
         isNitro: false,
         isBraking: false,
         recoilX: 0,
@@ -461,42 +771,114 @@ export default function ParticleNetwork() {
         player.targetX = (e.clientX / window.innerWidth - 0.5) * 80;
       };
 
+      const setNitro = (active) => {
+        if (!isGameActiveRef.current || isCrashedRef.current) return;
+        if (active) {
+          if (!player.isBraking) {
+            player.isNitro = true;
+            player.targetSpeed = NITRO_SPEED;
+          }
+        } else {
+          player.isNitro = false;
+          if (!player.isBraking) {
+            player.targetSpeed = CRUISE_SPEED;
+          }
+        }
+      };
+
+      const setBrake = (active) => {
+        if (!isGameActiveRef.current || isCrashedRef.current) return;
+        if (active) {
+          player.isBraking = true;
+          player.isNitro = false;
+          player.targetSpeed = BRAKE_SPEED;
+          playerCarObj.tailLightMat.color.setHex(0xff0000);
+        } else {
+          player.isBraking = false;
+          player.targetSpeed = CRUISE_SPEED;
+          playerCarObj.tailLightMat.color.setHex(0xef4444);
+        }
+      };
+
+      let distanceKm = 0;
+      let launchOffsetZ = 0;
+      const camLook = { x: 0, y: 20, z: 0 };
+
+      const resetSession = () => {
+        isCrashedRef.current = false;
+        player.targetX = 0;
+        player.currentX = 0;
+        player.speed = START_SPEED;
+        player.targetSpeed = CRUISE_SPEED;
+        player.pitchX = 0;
+        player.isNitro = false;
+        player.isBraking = false;
+        player.recoilX = 0;
+        player.recoilZ = 0;
+        player.spinY = 0;
+        player.tiltZ = 0;
+        distanceKm = 0;
+        launchOffsetZ = 70;
+        playerCarObj.tailLightMat.color.setHex(0xef4444);
+        playerCarObj.group.position.set(0, 0, 75 + launchOffsetZ);
+        playerCarObj.group.rotation.set(0, 0, 0);
+      };
+
+      gameControlRef.current = { setNitro, setBrake, resetSession };
+
+      const keysHeld = { left: false, right: false };
+
       const onKeyDown = (e) => {
+        const tag = e.target?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
         if (isCrashedRef.current || !isGameActiveRef.current) return;
-        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") player.targetX = Math.max(-42, player.targetX - 25);
-        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") player.targetX = Math.min(44, player.targetX + 25);
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+          keysHeld.left = true;
+          player.targetX = Math.max(-42, player.targetX - 10);
+        }
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+          keysHeld.right = true;
+          player.targetX = Math.min(42, player.targetX + 10);
+        }
 
         if (e.key === " " || e.code === "Space" || e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
           if (e.key === " " || e.code === "Space") e.preventDefault();
-          if (!player.isBraking) {
-            player.speed = 10.5;
-            player.isNitro = true;
-          }
+          setNitro(true);
+        }
+
+        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+          if (e.key === "ArrowDown") e.preventDefault();
+          setBrake(true);
         }
       };
 
       const onKeyUp = (e) => {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keysHeld.left = false;
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keysHeld.right = false;
         if (e.key === " " || e.code === "Space" || e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
-          if (!player.isBraking) {
-            player.speed = 5.8;
-            player.isNitro = false;
-          }
+          setNitro(false);
+        }
+        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+          setBrake(false);
         }
       };
 
-      const onMouseDown = () => {
-        if (!isGameActiveRef.current || isCrashedRef.current) return;
-        player.isBraking = true;
-        player.speed = 1.8;
-        player.isNitro = false;
-        playerCarObj.tailLightMat.color.setHex(0xff0000);
+      const onWindowBlur = () => {
+        keysHeld.left = false;
+        keysHeld.right = false;
+        if (player.isNitro) setNitro(false);
+        if (player.isBraking) setBrake(false);
+      };
+
+      const onMouseDown = (e) => {
+        if (e.target?.closest?.("a, button, input, textarea, select")) return;
+        setBrake(true);
       };
 
       const onMouseUp = () => {
-        if (!isGameActiveRef.current || isCrashedRef.current) return;
-        player.isBraking = false;
-        player.speed = 5.8;
-        playerCarObj.tailLightMat.color.setHex(0xef4444);
+        if (player.isBraking) {
+          setBrake(false);
+        }
       };
 
       const onTouchMove = (e) => {
@@ -522,6 +904,7 @@ export default function ParticleNetwork() {
       window.addEventListener("keyup", onKeyUp);
       window.addEventListener("mousedown", onMouseDown);
       window.addEventListener("mouseup", onMouseUp);
+      window.addEventListener("blur", onWindowBlur);
 
       const triggerInstantAutoRestart = () => {
         if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
@@ -530,7 +913,9 @@ export default function ParticleNetwork() {
           isCrashedRef.current = false;
           player.targetX = 0;
           player.currentX = 0;
-          player.speed = 5.8;
+          player.speed = START_SPEED;
+          player.targetSpeed = CRUISE_SPEED;
+          player.pitchX = 0;
           player.isNitro = false;
           player.isBraking = false;
           player.recoilX = 0;
@@ -556,31 +941,80 @@ export default function ParticleNetwork() {
         }, 700);
       };
 
+      const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+
       const onResize = () => {
-        if (!mount) return;
+        if (!mount || mount.clientWidth === 0 || mount.clientHeight === 0) return;
         camera.aspect = mount.clientWidth / mount.clientHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(mount.clientWidth, mount.clientHeight);
+        if (motionQuery?.matches && !isGameActiveRef.current) {
+          renderer.render(scene, camera);
+        }
       };
       window.addEventListener("resize", onResize);
 
-      // ── NATIVE V-SYNC UNLOCKED RENDER LOOP (144Hz Smooth EMA Filter) ──────
+      let isInViewport = true;
+      const viewObserver =
+        typeof IntersectionObserver !== "undefined"
+          ? new IntersectionObserver(
+              (entries) => {
+                isInViewport = entries[0]?.isIntersecting ?? true;
+                if (isInViewport) {
+                  clock.getDelta();
+                }
+              },
+              { threshold: 0.01 }
+            )
+          : null;
+      viewObserver?.observe(mount);
+
+      // ── NATIVE V-SYNC UNLOCKED RENDER LOOP (Smooth EMA + Adaptive DPR) ─────
       const clock = new THREE.Clock();
       let cameraShake = 0;
-      let distanceTraveled = 0;
       let lastHudUpdate = 0;
+      let lastHudSpeed = -1;
+      let lastHudDist = "";
+      let lastHudNitro = false;
+      let lastHudBrake = false;
       let smoothedDelta = 1 / 60;
-      const EMA_ALPHA = 0.2;
+      let vibPhase = 0;
+      let slowFrameCount = 0;
+      const EMA_ALPHA = 0.25;
 
       const animate = () => {
+        // Pause continuous loop when user prefers reduced motion and game is off
+        if (motionQuery?.matches && !isGameActiveRef.current) {
+          animId = null;
+          minimalGroup.visible = true;
+          gameGroup.visible = false;
+          camera.position.set(0, 20, 160);
+          camera.lookAt(0, 20, 0);
+          renderer.render(scene, camera);
+          return;
+        }
+
         animId = requestAnimationFrame(animate);
 
-        // Pause WebGL rendering if tab is hidden
-        if (document.hidden) return;
+        // Pause WebGL rendering if tab is hidden or hero scrolled offscreen
+        if (document.hidden || !isInViewport) return;
 
         const rawDelta = clock.getDelta();
-        const clampedDelta = Math.max(0.001, Math.min(0.05, rawDelta));
+        const clampedDelta = Math.max(0.001, Math.min(0.033, rawDelta));
         smoothedDelta = smoothedDelta + (clampedDelta - smoothedDelta) * EMA_ALPHA;
+
+        // Auto-adaptive pixel ratio for smooth FPS on low-end laptops
+        if (activePixelRatio > 1) {
+          if (rawDelta > 0.025) {
+            slowFrameCount++;
+            if (slowFrameCount > 24) {
+              activePixelRatio = 1;
+              renderer.setPixelRatio(1);
+            }
+          } else if (slowFrameCount > 0) {
+            slowFrameCount--;
+          }
+        }
 
         const elapsed = clock.elapsedTime;
         const frameScale = smoothedDelta * 60;
@@ -625,8 +1059,17 @@ export default function ParticleNetwork() {
           minimalGroup.rotation.y += 0.0012 * frameScale;
           starField.rotation.y += 0.0004 * frameScale;
 
-          camera.position.set(0, 20, 160);
-          camera.lookAt(0, 20, 0);
+          camera.position.x = THREE.MathUtils.damp(camera.position.x, 0, 5.5, smoothedDelta);
+          camera.position.y = THREE.MathUtils.damp(camera.position.y, 20, 5.5, smoothedDelta);
+          camera.position.z = THREE.MathUtils.damp(camera.position.z, 160, 5.5, smoothedDelta);
+          camLook.x = THREE.MathUtils.damp(camLook.x, 0, 5.5, smoothedDelta);
+          camLook.y = THREE.MathUtils.damp(camLook.y, 20, 5.5, smoothedDelta);
+          camLook.z = THREE.MathUtils.damp(camLook.z, 0, 5.5, smoothedDelta);
+          camera.lookAt(camLook.x, camLook.y, camLook.z);
+          if (Math.abs(camera.fov - 52) > 0.15) {
+            camera.fov = THREE.MathUtils.damp(camera.fov, 52, 5, smoothedDelta);
+            camera.updateProjectionMatrix();
+          }
 
           renderer.render(scene, camera);
           return;
@@ -636,56 +1079,101 @@ export default function ParticleNetwork() {
         minimalGroup.visible = false;
         gameGroup.visible = true;
 
+        // Smooth inertia-based acceleration / braking physics
         if (!isCrashedRef.current) {
-          distanceTraveled += player.speed * frameScale;
+          const accelRate = player.isBraking ? 6.5 : player.isNitro ? 2.4 : 1.8;
+          player.speed = THREE.MathUtils.damp(player.speed, player.targetSpeed, accelRate, smoothedDelta);
+          const speedKmh = player.speed * 24;
+          distanceKm += (speedKmh / 3600) * smoothedDelta * 6;
+        } else {
+          player.speed = THREE.MathUtils.damp(player.speed, 0, 5.5, smoothedDelta);
         }
 
-        // Throttle React state update to preserve main-thread performance for 144Hz canvas
-        if (Date.now() - lastHudUpdate > 80) {
-          lastHudUpdate = Date.now();
-          const currentSpeedKmh = isCrashedRef.current ? 0 : Math.round(player.speed * 26);
-          const currentKm = (distanceTraveled / 800).toFixed(1);
-          const currentScore = Math.floor(distanceTraveled * 12);
-          setHudData({
-            speed: currentSpeedKmh,
-            distance: currentKm,
-            score: currentScore,
-            isNitro: player.isNitro && !isCrashedRef.current,
-            isBraking: player.isBraking && !isCrashedRef.current,
-          });
+        // Throttle React state update and skip unchanged renders
+        const now = performance.now();
+        if (now - lastHudUpdate > 90) {
+          lastHudUpdate = now;
+          const currentSpeedKmh = isCrashedRef.current ? 0 : Math.round(player.speed * 24);
+          const currentKm = distanceKm.toFixed(1);
+          const nextNitro = player.isNitro && !isCrashedRef.current;
+          const nextBrake = player.isBraking && !isCrashedRef.current;
+
+          if (
+            currentSpeedKmh !== lastHudSpeed ||
+            currentKm !== lastHudDist ||
+            nextNitro !== lastHudNitro ||
+            nextBrake !== lastHudBrake
+          ) {
+            lastHudSpeed = currentSpeedKmh;
+            lastHudDist = currentKm;
+            lastHudNitro = nextNitro;
+            lastHudBrake = nextBrake;
+            setHudData({
+              speed: currentSpeedKmh,
+              distance: currentKm,
+              score: Math.floor(distanceKm * 1000),
+              isNitro: nextNitro,
+              isBraking: nextBrake,
+            });
+          }
         }
 
         if (!isCrashedRef.current) {
           lamps.forEach((lamp) => {
             lamp.position.z += player.speed * frameScale;
-            if (lamp.position.z > 150) {
-              lamp.position.z -= LAMP_COUNT * 180;
+            if (lamp.position.z > 165) {
+              lamp.position.z -= LAMP_COUNT * 165;
+            }
+          });
+
+          buildings.forEach((b) => {
+            b.position.z += player.speed * frameScale;
+            if (b.position.z > 210) {
+              b.position.z -= (BUILDING_COUNT / 2) * 210;
+            }
+          });
+
+          roadsideProps.forEach((prop) => {
+            prop.position.z += player.speed * frameScale;
+            if (prop.position.z > 160) {
+              prop.position.z -= PROP_COUNT * 115;
             }
           });
         }
 
         starField.rotation.y += 0.0006 * frameScale;
-        roadGlow.material.opacity = 0.04 + 0.03 * Math.sin(elapsed * 2.2);
-        stripeMat.color.setHSL(0.56 + Math.sin(elapsed * 0.7) * 0.03, 0.55, 0.8);
-        bulbMat.color.setHSL(0.12 + Math.sin(elapsed * 0.8) * 0.03, 0.9, 0.6);
+        roadGlow.material.opacity = 0.03 + 0.02 * Math.sin(elapsed * 2.2);
+        beaconMat.color.setRGB(0.75 + 0.25 * Math.sin(elapsed * 5), 0.1, 0.1);
         minParticleMat.opacity = 0.55 + 0.12 * Math.sin(elapsed * 1.1);
         sparkMat.size = 4.2 + 0.6 * Math.sin(elapsed * 2.5);
         sparkMat.opacity = 0.8 + 0.1 * Math.sin(elapsed * 1.5);
 
         if (!isCrashedRef.current) {
+          if (keysHeld.left) player.targetX = Math.max(-42, player.targetX - 1.2 * frameScale);
+          if (keysHeld.right) player.targetX = Math.min(42, player.targetX + 1.2 * frameScale);
           player.currentX = THREE.MathUtils.damp(player.currentX, player.targetX, 10, smoothedDelta);
           player.currentX = THREE.MathUtils.clamp(player.currentX, -42, 42);
+
+          if (launchOffsetZ > 0.05) {
+            launchOffsetZ = THREE.MathUtils.damp(launchOffsetZ, 0, 4.2, smoothedDelta);
+          } else {
+            launchOffsetZ = 0;
+          }
 
           player.recoilZ *= Math.pow(0.85, frameScale);
           player.recoilX *= Math.pow(0.85, frameScale);
           playerCarObj.group.position.x = player.currentX + player.recoilX;
-          playerCarObj.group.position.z = 75 + player.recoilZ;
+          playerCarObj.group.position.z = 75 + launchOffsetZ + player.recoilZ;
 
           const steeringDelta = (player.targetX - player.currentX) * 0.04;
+          const launchPitch = launchOffsetZ > 4 ? 0.035 : 0;
+          const targetPitch = player.isBraking ? -0.055 : player.isNitro ? 0.035 : launchPitch;
+          player.pitchX = THREE.MathUtils.damp(player.pitchX, targetPitch, 7, smoothedDelta);
+          playerCarObj.group.rotation.x = player.pitchX;
           playerCarObj.group.rotation.z = -steeringDelta * 0.18;
           playerCarObj.group.rotation.y = -steeringDelta * 0.22;
 
-          playerCarObj.wheels.forEach((w) => (w.rotation.x += player.speed * 0.08 * frameScale));
+          playerCarObj.wheels.forEach((w) => (w.rotation.x += player.speed * 0.1 * frameScale));
         } else {
           player.spinY += 0.38 * frameScale;
           player.tiltZ += 0.22 * frameScale;
@@ -698,36 +1186,32 @@ export default function ParticleNetwork() {
           playerCarObj.group.position.z = 75 + player.recoilZ;
         }
 
-        const flameScale = player.isNitro && !isCrashedRef.current ? 1.6 : 0;
+        const isLaunching = launchOffsetZ > 6;
+        const flameScale = (player.isNitro || isLaunching) && !isCrashedRef.current ? (isLaunching ? 1.2 : 1.6) : 0;
         playerCarObj.flameLeft.scale.set(flameScale, flameScale, flameScale);
         playerCarObj.flameRight.scale.set(flameScale, flameScale, flameScale);
-        playerCarObj.aura.material.opacity = player.isNitro && !isCrashedRef.current ? 0.3 : 0.16 + 0.04 * Math.sin(elapsed * 2.4);
-        playerCarObj.aura.scale.setScalar(player.isNitro && !isCrashedRef.current ? 1.16 : 1.0);
-        playerCarObj.aura.rotation.z += 0.02 * frameScale;
 
         if (!isCrashedRef.current) {
-          stripesLeft.forEach((s) => {
-            s.position.z += player.speed * frameScale;
-            if (s.position.z > 150) s.position.z -= STRIPE_COUNT * 110;
-          });
-          stripesRight.forEach((s) => {
-            s.position.z += player.speed * frameScale;
-            if (s.position.z > 150) s.position.z -= STRIPE_COUNT * 110;
-          });
+          laneStripeGroup.position.z = (laneStripeGroup.position.z + player.speed * frameScale) % 100;
         }
 
         trafficCars.forEach((target, index) => {
           if (!isCrashedRef.current) {
-            target.carObj.wheels.forEach((w) => (w.rotation.x += player.speed * 0.08 * frameScale));
-            target.carObj.group.position.z += player.speed * 0.25 * frameScale + target.recoilZ * frameScale;
+            target.carObj.wheels.forEach((w) => (w.rotation.x += target.speed * 0.1 * frameScale));
+            // Realistic relative speed: overtake when faster than traffic, fall behind when braking
+            const relativeSpeed = player.speed - target.speed;
+            target.carObj.group.position.z += relativeSpeed * frameScale + target.recoilZ * frameScale;
             target.carObj.group.position.x = target.baseX + target.recoilX;
 
             target.recoilX *= Math.pow(0.9, frameScale);
             target.recoilZ *= Math.pow(0.9, frameScale);
 
-            if (target.carObj.group.position.z > 130) {
+            if (target.carObj.group.position.z > 140 || target.carObj.group.position.z < -1200) {
               const randomLane = LANES[Math.floor(Math.random() * LANES.length)];
-              const randomZ = -500 - Math.random() * 400 - index * 250;
+              const randomZ =
+                target.carObj.group.position.z > 140
+                  ? -650 - Math.random() * 450 - index * 220
+                  : 120;
               const newColor = TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)];
 
               target.carObj.bodyMesh.material.color.setHex(newColor.body);
@@ -735,7 +1219,7 @@ export default function ParticleNetwork() {
 
               target.baseX = randomLane;
               target.carObj.group.position.set(randomLane, 0, randomZ);
-              target.speed = 1.8 + Math.random() * 2.0;
+              target.speed = 2.6 + Math.random() * 1.2;
             }
 
             const dx = Math.abs(playerCarObj.group.position.x - target.carObj.group.position.x);
@@ -771,16 +1255,19 @@ export default function ParticleNetwork() {
           }
         });
 
-        for (let i = 0; i < SPARK_COUNT; i++) {
-          sparkPositions[i * 3] += sparkVelocities[i * 3] * frameScale;
-          sparkPositions[i * 3 + 1] += sparkVelocities[i * 3 + 1] * frameScale;
-          sparkPositions[i * 3 + 2] += sparkVelocities[i * 3 + 2] * frameScale;
+        if (sparksTimer > 0) {
+          sparksTimer -= smoothedDelta;
+          for (let i = 0; i < SPARK_COUNT; i++) {
+            sparkPositions[i * 3] += sparkVelocities[i * 3] * frameScale;
+            sparkPositions[i * 3 + 1] += sparkVelocities[i * 3 + 1] * frameScale;
+            sparkPositions[i * 3 + 2] += sparkVelocities[i * 3 + 2] * frameScale;
 
-          sparkVelocities[i * 3 + 1] -= 0.55 * frameScale;
-          sparkVelocities[i * 3] *= Math.pow(0.94, frameScale);
-          sparkVelocities[i * 3 + 2] *= Math.pow(0.94, frameScale);
+            sparkVelocities[i * 3 + 1] -= 0.55 * frameScale;
+            sparkVelocities[i * 3] *= Math.pow(0.94, frameScale);
+            sparkVelocities[i * 3 + 2] *= Math.pow(0.94, frameScale);
+          }
+          sparkGeo.attributes.position.needsUpdate = true;
         }
-        sparkGeo.attributes.position.needsUpdate = true;
 
         let shakeX = 0;
         let shakeY = 0;
@@ -791,18 +1278,43 @@ export default function ParticleNetwork() {
           shakeY = (Math.random() - 0.5) * cameraShake * 8;
         }
 
-        camera.position.x = THREE.MathUtils.damp(camera.position.x, player.currentX * 0.35 + shakeX, 8, smoothedDelta);
-        camera.position.y = THREE.MathUtils.damp(camera.position.y, 46 + shakeY + Math.sin(elapsed * 1.1) * 1.1, 8, smoothedDelta);
-        camera.position.z = THREE.MathUtils.damp(camera.position.z, 170 + Math.sin(elapsed * 0.7) * 1.4 + shakeY * 0.02, 6.4, smoothedDelta);
-        camera.lookAt(player.currentX * 0.2, 4, -100);
+        const targetFov = THREE.MathUtils.clamp(52 + (player.speed - CRUISE_SPEED) * 1.8, 46, 64);
+        if (Math.abs(camera.fov - targetFov) > 0.15) {
+          camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 5, smoothedDelta);
+          camera.updateProjectionMatrix();
+        }
+
+        vibPhase += player.speed * smoothedDelta * 3.2;
+        const speedVibration = isCrashedRef.current ? 0 : Math.sin(vibPhase) * (player.speed * 0.03);
+        camera.position.x = THREE.MathUtils.damp(camera.position.x, player.currentX * 0.35 + shakeX, 6.5, smoothedDelta);
+        camera.position.y = THREE.MathUtils.damp(camera.position.y, 46 + shakeY + speedVibration + Math.sin(elapsed * 1.1) * 0.7, 5.2, smoothedDelta);
+        camera.position.z = THREE.MathUtils.damp(camera.position.z, 170 + (player.speed - CRUISE_SPEED) * 1.4 + shakeY * 0.02, 5.2, smoothedDelta);
+
+        camLook.x = THREE.MathUtils.damp(camLook.x, player.currentX * 0.2, 6.5, smoothedDelta);
+        camLook.y = THREE.MathUtils.damp(camLook.y, 4, 5.2, smoothedDelta);
+        camLook.z = THREE.MathUtils.damp(camLook.z, -100, 5.2, smoothedDelta);
+        camera.lookAt(camLook.x, camLook.y, camLook.z);
 
         renderer.render(scene, camera);
+      };
+
+      startRenderRef.current = () => {
+        if (animId === null) {
+          clock.getDelta();
+          animate();
+        }
       };
 
       animate();
 
       return () => {
-        cancelAnimationFrame(animId);
+        startRenderRef.current = null;
+        gameControlRef.current = { setNitro: null, setBrake: null, resetSession: null };
+        viewObserver?.disconnect();
+        if (animId !== null) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
         window.removeEventListener("mousemove", onMouseMove);
         window.removeEventListener("touchmove", onTouchMove);
         window.removeEventListener("touchstart", onTouchMove);
@@ -810,19 +1322,26 @@ export default function ParticleNetwork() {
         window.removeEventListener("keyup", onKeyUp);
         window.removeEventListener("mousedown", onMouseDown);
         window.removeEventListener("mouseup", onMouseUp);
+        window.removeEventListener("blur", onWindowBlur);
         window.removeEventListener("resize", onResize);
 
         scene.traverse((obj) => {
-          if (obj.geometry) obj.geometry.dispose();
+          if (obj.geometry && !SHARED_RESOURCES.has(obj.geometry)) {
+            obj.geometry.dispose();
+          }
           if (obj.material) {
             if (Array.isArray(obj.material)) {
-              obj.material.forEach((m) => m.dispose());
-            } else {
+              obj.material.forEach((m) => {
+                if (!SHARED_RESOURCES.has(m)) m.dispose();
+              });
+            } else if (!SHARED_RESOURCES.has(obj.material)) {
               obj.material.dispose();
             }
           }
         });
 
+        winTexWarm.dispose();
+        winTexCool.dispose();
         renderer.dispose();
         if (mount.contains(renderer.domElement)) {
           mount.removeChild(renderer.domElement);
@@ -831,8 +1350,10 @@ export default function ParticleNetwork() {
     };
 
     return () => {
+      isMounted = false;
       clearTimeout(timer);
-      if (animId) cancelAnimationFrame(animId);
+      if (cleanupThree) cleanupThree();
+      if (animId !== null) cancelAnimationFrame(animId);
       if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
     };
   }, []);
@@ -851,10 +1372,13 @@ export default function ParticleNetwork() {
         <div className="absolute inset-0 z-30 bg-red-500/15 pointer-events-none animate-ping duration-300" />
       )}
 
-      {/* GAME MODE ON / OFF TOGGLE BUTTON (CLASSIC ELECTRIC BLUE THEME) */}
+      {/* TOP-RIGHT GAME ON / OFF TOGGLE ONLY */}
       <div className="absolute top-24 right-6 z-20 flex items-center gap-2 select-none">
         <button
-          onClick={() => setIsGameActive((prev) => !prev)}
+          type="button"
+          aria-pressed={isGameActive}
+          aria-label={`Toggle 3D Supercar mini-game (${isGameActive ? "on" : "off"})`}
+          onClick={toggleGame}
           className={`group relative flex items-center gap-2.5 px-4 py-2 rounded-full border text-xs font-bold transition-all duration-300 shadow-xl backdrop-blur-md hover:scale-105 active:scale-95 ${
             isGameActive
               ? "bg-blue-600 text-white border-blue-400 hover:bg-blue-500 shadow-[0_0_20px_rgba(37,99,235,0.8)]"
@@ -880,23 +1404,97 @@ export default function ParticleNetwork() {
         </button>
       </div>
 
-      {/* Minimal Sleek Speed & Distance HUD Overlay (Visible when Game ON) */}
-      {isGameActive && (
-        <div className="absolute bottom-6 right-6 z-20 flex items-center gap-3 bg-black/80 backdrop-blur-md px-4 py-2 rounded-xl border border-slate-800 text-white font-montserrat text-xs font-semibold pointer-events-none select-none shadow-xl">
-          <span className="text-cyan-400 font-extrabold tracking-wider">{hudData.speed} KM/H</span>
-          {hudData.isBraking ? (
-            <span className="text-[10px] font-black px-2 py-0.5 bg-red-500/25 text-red-400 rounded border border-red-500/50 animate-pulse tracking-widest">
-              BRAKING
+      {/* BOTTOM-LEFT COMPACT VERTICAL SHORTCUT STACK (Transparent + Animated) */}
+      <AnimatePresence>
+        {isGameActive && (
+          <motion.div
+            initial={{ opacity: 0, x: -24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -24 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute bottom-4 left-4 z-20 flex flex-col items-start gap-1 select-none"
+          >
+            <button
+              type="button"
+              onMouseDown={() => gameControlRef.current.setNitro?.(true)}
+              onMouseUp={() => gameControlRef.current.setNitro?.(false)}
+              onMouseLeave={() => gameControlRef.current.setNitro?.(false)}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                gameControlRef.current.setNitro?.(true);
+              }}
+              onTouchEnd={() => gameControlRef.current.setNitro?.(false)}
+              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[10px] font-semibold bg-transparent backdrop-blur-[2px] transition-colors ${
+                hudData.isNitro
+                  ? "bg-amber-500/20 border-amber-400/70 text-amber-300"
+                  : "border-white/15 text-neutral-200 hover:border-amber-400/50 hover:text-amber-300"
+              }`}
+              title="Hold or press W / Space / ↑ to Speed Up"
+            >
+              <span>⚡ Speed</span>
+              <kbd className="px-1 py-0.5 rounded bg-transparent border border-white/15 font-mono text-[9px] text-neutral-300">
+                W / Space
+              </kbd>
+            </button>
+
+            <button
+              type="button"
+              onMouseDown={() => gameControlRef.current.setBrake?.(true)}
+              onMouseUp={() => gameControlRef.current.setBrake?.(false)}
+              onMouseLeave={() => gameControlRef.current.setBrake?.(false)}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                gameControlRef.current.setBrake?.(true);
+              }}
+              onTouchEnd={() => gameControlRef.current.setBrake?.(false)}
+              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[10px] font-semibold bg-transparent backdrop-blur-[2px] transition-colors ${
+                hudData.isBraking
+                  ? "bg-red-500/20 border-red-400/70 text-red-300"
+                  : "border-white/15 text-neutral-200 hover:border-red-400/50 hover:text-red-300"
+              }`}
+              title="Hold click or press S / ↓ to Brake"
+            >
+              <span>🛑 Brake</span>
+              <kbd className="px-1 py-0.5 rounded bg-transparent border border-white/15 font-mono text-[9px] text-neutral-300">
+                S / Click
+              </kbd>
+            </button>
+
+            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-white/15 bg-transparent text-[10px] font-medium text-neutral-300 backdrop-blur-[2px]">
+              <span>↔ Steer</span>
+              <kbd className="px-1 py-0.5 rounded bg-transparent border border-white/15 font-mono text-[9px] text-neutral-300">
+                A / D
+              </kbd>
             </span>
-          ) : hudData.isNitro ? (
-            <span className="text-[10px] font-black px-1.5 py-0.5 bg-amber-500/20 text-amber-400 rounded border border-amber-500/40 animate-pulse">
-              NITRO
-            </span>
-          ) : null}
-          <span className="w-[1px] h-3 bg-slate-700" />
-          <span className="text-blue-400 font-bold">{hudData.distance} KM</span>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* BOTTOM-CENTER LIVE SPEED & DISTANCE HUD (Animated) */}
+      <AnimatePresence>
+        {isGameActive && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, x: "-50%" }}
+            animate={{ opacity: 1, y: 0, x: "-50%" }}
+            exit={{ opacity: 0, y: 20, x: "-50%" }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute bottom-4 left-1/2 z-20 flex items-center gap-2.5 bg-transparent backdrop-blur-sm px-4 py-1.5 rounded-xl border border-white/15 text-white font-montserrat text-xs font-semibold pointer-events-none select-none shadow-lg whitespace-nowrap"
+          >
+            <span className="text-cyan-400 font-extrabold tracking-wider">{hudData.speed} KM/H</span>
+            {hudData.isBraking ? (
+              <span className="text-[10px] font-black px-2 py-0.5 bg-red-500/25 text-red-400 rounded border border-red-500/50 animate-pulse tracking-widest">
+                BRAKING
+              </span>
+            ) : hudData.isNitro ? (
+              <span className="text-[10px] font-black px-1.5 py-0.5 bg-amber-500/20 text-amber-400 rounded border border-amber-500/40 animate-pulse">
+                NITRO
+              </span>
+            ) : null}
+            <span className="w-[1px] h-3 bg-white/20" />
+            <span className="text-blue-400 font-bold">{hudData.distance} KM</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

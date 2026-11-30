@@ -11,6 +11,8 @@
 html {
   scroll-behavior: smooth;
   text-rendering: optimizeLegibility;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 body {
@@ -18,6 +20,13 @@ body {
   color: #ffffff;
   font-family: 'Montserrat', sans-serif;
   overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 /* GPU composite layer hardware acceleration for smooth 144Hz animations */
