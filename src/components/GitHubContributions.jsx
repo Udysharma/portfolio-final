@@ -5,13 +5,32 @@ import { ArrowUpRight, Flame, CalendarDays, RefreshCw } from "lucide-react";
 
 const GITHUB_USERNAME = "Udysharma";
 
-const LEVEL_CLASSES = [
-  "bg-zinc-900 border-zinc-800/80",
-  "bg-blue-950 border-blue-900/60",
-  "bg-blue-800 border-blue-700/60",
-  "bg-blue-600 border-blue-500/70",
-  "bg-cyan-400 border-cyan-300/80",
-];
+const THEMES = {
+  green: {
+    levels: [
+      "bg-zinc-900 border-zinc-800/80",
+      "bg-emerald-950 border-emerald-900/70",
+      "bg-emerald-800 border-emerald-700/70",
+      "bg-emerald-600 border-emerald-500/80",
+      "bg-emerald-400 border-emerald-300/90",
+    ],
+    accentText: "text-emerald-300",
+    accentIcon: "text-emerald-400",
+    chartHex: "16a34a",
+  },
+  red: {
+    levels: [
+      "bg-zinc-900 border-zinc-800/80",
+      "bg-rose-950 border-rose-900/70",
+      "bg-red-800 border-red-700/70",
+      "bg-red-600 border-red-500/80",
+      "bg-rose-400 border-rose-300/90",
+    ],
+    accentText: "text-rose-300",
+    accentIcon: "text-red-400",
+    chartHex: "dc2626",
+  },
+};
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -34,12 +53,15 @@ const GitHubContributions = () => {
   );
 
   const [selectedYear, setSelectedYear] = useState("last");
+  const [colorTheme, setColorTheme] = useState("green");
   const [contributions, setContributions] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [retrySeed, setRetrySeed] = useState(0);
   const [hoveredDay, setHoveredDay] = useState(null);
+
+  const activeTheme = THEMES[colorTheme];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -195,7 +217,7 @@ const GitHubContributions = () => {
         <div className="space-y-4">
           <div className="overflow-x-auto rounded-2xl bg-zinc-900/50 border border-zinc-800/80 p-4">
             <img
-              src={`https://ghchart.rshah.org/2563eb/${GITHUB_USERNAME}`}
+              src={`https://ghchart.rshah.org/${activeTheme.chartHex}/${GITHUB_USERNAME}`}
               alt={`${GITHUB_USERNAME} GitHub contribution chart`}
               loading="lazy"
               className="min-w-[680px] w-full invert hue-rotate-180 brightness-110"
@@ -254,7 +276,7 @@ const GitHubContributions = () => {
                             onMouseLeave={() => setHoveredDay(null)}
                             aria-label={`${day.count} contributions on ${formatDateLabel(day.date)}`}
                             className={`aspect-square w-full rounded-[3px] border transition-transform duration-150 hover:scale-125 focus:scale-125 focus:outline-none ${
-                              LEVEL_CLASSES[Math.min(4, Math.max(0, day.level || 0))]
+                              activeTheme.levels[Math.min(4, Math.max(0, day.level || 0))]
                             }`}
                           />
                         ) : (
@@ -268,12 +290,12 @@ const GitHubContributions = () => {
             </div>
           </div>
 
-          {/* Footer: Hover Readout + Legend */}
+          {/* Footer: Hover Readout + Theme Switch + Legend */}
           <div className="mt-4 pt-3 border-t border-zinc-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-4 text-neutral-300 min-h-[20px]">
               {hoveredDay ? (
-                <span className="inline-flex items-center gap-1.5 font-medium text-blue-300">
-                  <CalendarDays className="w-3.5 h-3.5 text-blue-400" />
+                <span className={`inline-flex items-center gap-1.5 font-medium ${activeTheme.accentText}`}>
+                  <CalendarDays className={`w-3.5 h-3.5 ${activeTheme.accentIcon}`} />
                   <span>
                     <strong>{hoveredDay.count}</strong>{" "}
                     {hoveredDay.count === 1 ? "contribution" : "contributions"} on{" "}
@@ -282,22 +304,51 @@ const GitHubContributions = () => {
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 text-neutral-400">
-                  <Flame className="w-3.5 h-3.5 text-blue-400" />
+                  <Flame className={`w-3.5 h-3.5 ${activeTheme.accentIcon}`} />
                   <span>Hover any square to inspect daily commit activity</span>
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-1.5 text-[11px] text-neutral-400">
-              <span>Less</span>
-              {LEVEL_CLASSES.map((cls, idx) => (
-                <span
-                  key={idx}
-                  className={`w-3 h-3 rounded-[3px] border ${cls}`}
-                  aria-hidden="true"
-                />
-              ))}
-              <span>More</span>
+            <div className="flex items-center gap-3 text-[11px] text-neutral-400">
+              <div className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 border border-zinc-800 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setColorTheme("green")}
+                  aria-label="Use green contribution colors"
+                  className={`px-2 py-0.5 rounded-md font-medium transition-colors ${
+                    colorTheme === "green"
+                      ? "bg-emerald-600/30 text-emerald-300 border border-emerald-500/40"
+                      : "text-neutral-400 hover:text-white"
+                  }`}
+                >
+                  Green
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setColorTheme("red")}
+                  aria-label="Use red contribution colors"
+                  className={`px-2 py-0.5 rounded-md font-medium transition-colors ${
+                    colorTheme === "red"
+                      ? "bg-red-600/30 text-red-300 border border-red-500/40"
+                      : "text-neutral-400 hover:text-white"
+                  }`}
+                >
+                  Red
+                </button>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <span>Less</span>
+                {activeTheme.levels.map((cls, idx) => (
+                  <span
+                    key={idx}
+                    className={`w-3 h-3 rounded-[3px] border ${cls}`}
+                    aria-hidden="true"
+                  />
+                ))}
+                <span>More</span>
+              </div>
             </div>
           </div>
         </div>
